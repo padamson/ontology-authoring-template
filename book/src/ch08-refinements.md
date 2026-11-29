@@ -190,19 +190,57 @@ collections as records. What changed is LinkML's reading: the 37 errors are
 gone, and the schema says in its own terms which slots define a record and which
 point at one.
 
+## The catalog's own fields
+
+Both data files open with a `title:` and a `description:`. panschema renders
+a data file's top-level scalars as a metadata block above its graph, so each
+dataset introduces itself on the published page. Neither field was declared
+anywhere. `WineCatalog`, the class a data file's root is read as, declared its
+eight collections and nothing else.
+
+Nothing objected, because panschema checked a container's own fields only
+when the container set an identifier, and `WineCatalog` declares none. LinkML
+makes no such exception: the root is read like any other record, and a field
+its class does not declare is refused.
+[panschema `abc7212`](https://github.com/padamson/panschema/commit/abc7212)
+removed the exception, and `verify` now reports both fields:
+
+```console
+$ panschema verify --strict
+…
+warning: data/wine-instances.yaml: instance `(root)`: field `description` is not declared by class `WineCatalog`; it renders and emits as an undeclared property
+warning: data/wine-instances.yaml: instance `(root)`: field `title` is not declared by class `WineCatalog`; it renders and emits as an undeclared property
+Error: 2 schema or conformance finding(s); failing because --strict is set
+```
+
+The preview fails the same way. Deleting the fields would have made both files
+conform, at the cost of the metadata block. Declaring them on the root
+{{#callout metadata}} keeps the block and makes the two fields part of the
+catalog's data in LinkML's terms:
+
+{{#diff wine-yaml-v8 wine-yaml-v9 context=4}}
+
+(The version line is the `v0.2.2` patch release this refinement prompted.)
+
+The data files did not change. The generated JSON Schema and Turtle now
+describe the two fields, where before they carried them as undeclared extras.
+
 ## Where it stands
 
-The schema is tagged `v0.2.1`. "Saying the range once" changed nothing a
+The schema is tagged `v0.2.2`. "Saying the range once" changed nothing a
 consumer of the schema could see, so it rode the bleeding edge without a
 release. "Records or references" is different. The Turtle, the shapes, and the
 JSON Schema panschema generates are the same before and after, but a reader who
 takes the schema to LinkML's own validator or generators gets a different result
 with the declaration than without it, and `schema/current/` should point at the
-version that loads the catalog. A patch release does that.
+version that loads the catalog. A patch release does that, and "The catalog's
+own fields" took a second one, `v0.2.2`, for the same reason: a reader who
+checks `v0.2.1`'s data files with LinkML's validator, or with a current
+panschema, finds two fields the schema does not declare.
 
 (The benchmark Chapter 9 builds pins the version its claims were verified
-against, so its two pins move to `0.2.1`, and every claim re-verifies against
-the new version. `v0.2.1` is also the first release whose package contains the
+against, so its two pins moved to `0.2.1`, and then to `0.2.2`, and each time
+every claim re-verified against the new version. `v0.2.1` is also the first release whose package contains the
 benchmark, so its page gains a `current/` alias too.)
 
 None of these refinements is a new N&M step; each came from using the ontology,

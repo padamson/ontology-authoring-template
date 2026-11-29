@@ -93,3 +93,9 @@ tag = "wine-yaml-v8"
 source = "../schema/wine.yaml"
 frozen = "src/listings/wine-yaml-v8.yaml"
 sha256 = "d922c51d8d5a6655182aea3cddd8ce73d1b38daa83f8df1829c049d33e1ddcfd"
+
+[[listing]]
+tag = "wine-yaml-v9"
+source = "../schema/wine.yaml"
+frozen = "src/listings/wine-yaml-v9.yaml"
+sha256 = "da4f74bcf63798711a12656936e7e684a757fb61ad3f3f6084dd05f1b0e03fc1"

@@ -7,7 +7,7 @@ description: |-
   dish. It is built for applications that recommend good wine-and-food
   pairings.
 license: https://creativecommons.org/licenses/by/4.0/
-version: 0.2.1
+version: 0.2.2
 
 prefixes:
   # The LinkML metamodel and this schema's own namespace
@@ -148,6 +148,11 @@ classes:
       about them.
     tree_root: true
     attributes:
+      # CALLOUT: metadata The catalog's own fields, which introduce a data file above its graph. A field the root does not declare is not part of the data under LinkML's reading, however harmless it looks.
+      title:
+        description: The catalog's short title.
+      description:
+        description: What the catalog holds and what it is for.
       wines:
         description: The wine kinds in this catalog.
         range: Wine

@@ -34,8 +34,13 @@ What a data file needs that the schema so far did not (add as the data
 demands): a tree_root CONTAINER class holding a multivalued collection
 per record kind; an IDENTIFIER slot (`id`, `identifier: true`) distinct
 from a human `name`, because records reference each other by a short,
-stable key. Narrate these as honest adaptations of the method to a
-file-based workflow — not modeling insights about the domain.
+stable key. A data file's top-level `title:` or `description:` (which
+panschema renders as a metadata block above the graph) is a field of
+the container like any other, so declare both as attributes of the
+tree_root class or leave them out; `verify --strict` refuses an
+undeclared one, as LinkML's validator does. Narrate these as honest
+adaptations of the method to a file-based workflow — not modeling
+insights about the domain.
 
 SECTION OUTLINE:
   - A small instance-graph PREVIEW first: a separate, tiny LinkML data
