@@ -135,20 +135,29 @@ fails on lockfile drift. Moving to a newer cqa release is one edit to
 need the dependency.
 
 CI also grades cqa-grader's naive baseline against the benchmark, over the
-Turtle `panschema generate` just wrote: `scripts/grade-baseline.sh`, which
-reads the dataset, version, and paths from the manifests. The version is
-`[schema] version` in `panschema-publish.toml`, the field panschema's own
-pin check reads, so the two gates agree on which release the graph is;
-grading exits 2 when it is not the one the benchmark pins. The grader is
+Turtle `panschema generate` just wrote, in one command:
+
+```
+cqa-grader grade --baseline --allow unanswered \
+  --benchmark site/artifacts/wine-benchmark.ttl --graph site/artifacts/wine.ttl
+```
+
+The graph states the dataset and version it holds (`[schema] version` in
+`panschema-publish.toml`, the field panschema's own pin check reads), and
+grading refuses one that is not the benchmark's target, so the two gates
+agree on which release the graph is. The workflow derives both paths from
+the schema path, so a renamed copy runs the same step. The grader is
 installed from its main SHA, as panschema is, since it has no crates.io
 release yet, and both the install and the grade are skipped until
 `[check.cqa]` is on in `panschema.toml`.
 The baseline passes wine with `cq-03` unanswered: it never asserts
-absence, and `--require no-wrong-answers` tolerates that while still
-failing a wrong answer or a question not attempted. Every record wine's
-answers need sits within the baseline's default one hop of a record the
-question names; the script's header says what to do for a benchmark whose
-answers sit further out. To run the gate locally, put `cqa-grader` on `PATH`
+absence, and `--allow unanswered` lets that through while every other
+question must pass. Every record wine's answers need sits within the
+baseline's default one hop of a record the question names, and the grade
+passes no `--hops`. If an answer ever sits further out, do not add
+`--hops` to get green, since that sets grading policy the benchmark never
+states; remove the cqa-grader steps from `.github/workflows/docs.yml`
+instead. To run the gate locally, put `cqa-grader` on `PATH`
 (`cargo install --git https://github.com/padamson/cqa-grader --locked cqa-grader`).
 
 The published

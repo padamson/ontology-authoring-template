@@ -138,18 +138,25 @@ fails on lockfile drift. Moving to a newer cqa release is one edit to
 need the dependency.
 
 CI also grades cqa-grader's naive baseline against the benchmark, over the
-Turtle `panschema generate` just wrote: `scripts/grade-baseline.sh`, which
-reads the dataset, version, and paths from the manifests. The version is
-`[schema] version` in `panschema-publish.toml`, the field panschema's own
-pin check reads, so the two gates agree on which release the graph is;
-grading exits 2 when it is not the one the benchmark pins. The grader is
+Turtle `panschema generate` just wrote, in one command:
+
+```
+cqa-grader grade --baseline --allow unanswered \
+  --benchmark site/artifacts/myschema-benchmark.ttl \
+  --graph site/artifacts/myschema.ttl
+```
+
+The graph states the dataset and version it holds (`[schema] version` in
+`panschema-publish.toml`, the field panschema's own pin check reads), and
+grading refuses one that is not the benchmark's target, so the two gates
+agree on which release the graph is. The workflow derives both paths from
+the schema path, so it needs no edit after the rename. The grader is
 installed from its main SHA, as panschema is, since it has no crates.io
 release yet, and both the install and the grade are skipped until
 `[check.cqa]` is on in `panschema.toml`
 (Step 7). The baseline never asserts absence, so a closed-world negative
-ends unanswered; `--require no-wrong-answers` tolerates that and still
-fails a wrong answer or a question not attempted. To run the gate locally,
-put `cqa-grader` on `PATH`
+ends unanswered; `--allow unanswered` lets that through, and every other
+question must pass. To run the gate locally, put `cqa-grader` on `PATH`
 (`cargo install --git https://github.com/padamson/cqa-grader --locked cqa-grader`).
 
 The baseline expands each record a question names by one hop, so an answer
@@ -243,7 +250,7 @@ channels on the same `main`, and they went stale in opposite directions.
   pinned to this package's version. The anchors are promises until the
   worked example mints them; `[check.cqa]` in `panschema.toml` turns on
   at Step 7 and holds them against the graph on every push, and CI then
-  grades cqa-grader's baseline against them (`scripts/grade-baseline.sh`).
+  grades cqa-grader's baseline against them.
   A question the schema itself answers stays prose, noted in the file.
 - **External grounding is by URI, not import.** BFO/CCO/etc. are
   referenced via `subclass_of` + prefixes, *not* LinkML `imports:`

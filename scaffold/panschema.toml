@@ -22,7 +22,7 @@ path = "."
 [generate.myschema]
 shacl = "site/artifacts/myschema-shapes.ttl"
 json_schema = "site/artifacts/myschema.schema.json"
-ttl = "site/artifacts/myschema.ttl"
+ttl = "site/artifacts/myschema.ttl"  # CI grades this path; keep the name
 
 # The competency questions are data from Step 1: data/myschema-benchmark.yaml
 # holds them as records of the cqa contract (a schema for competency
@@ -38,7 +38,7 @@ version = "0.1.1"
 # The benchmark as a self-contained knowledge graph (cqa's classes plus
 # this schema's records), published beside myschema.ttl.
 [generate.cqa]
-ttl = "site/artifacts/myschema-benchmark.ttl"
+ttl = "site/artifacts/myschema-benchmark.ttl"  # and this one
 instances = ["data/myschema-benchmark.yaml"]
 
 # Step 7 work: once the worked example exists as an A-box listed under
@@ -51,8 +51,8 @@ instances = ["data/myschema-benchmark.yaml"]
 # example must mint. What a benchmark record means is declared in cqa's
 # schema, on the slots themselves; this block only says which graphs to
 # hold the claims against. The same switch turns on CI's baseline grade
-# (scripts/grade-baseline.sh), which shows the benchmark answerable over
-# the graph and not just resolvable into it.
+# (cqa-grader), which shows the benchmark answerable over the graph and
+# not just resolvable into it.
 # [check.cqa]
 # resolve_against = ["myschema"]
 # require_namespace_coverage = true

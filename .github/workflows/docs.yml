@@ -261,12 +261,11 @@ jobs:
       - name: Is the benchmark held against the graph yet
         id: cqa-gate
         # The baseline grade turns on with `[check.cqa]` in panschema.toml
-        # (Step 7 work), the same switch as the cross-graph checks. The
-        # script owns that decision; it is asked here so the grader is
-        # not built at all before then, since a repo at Steps 1–6 has no
-        # graph for it to read.
+        # (Step 7 work), the same switch as the cross-graph checks, so the
+        # grader is not built at all before then: a repo at Steps 1–6 has
+        # no graph for it to read.
         run: |
-          if scripts/grade-baseline.sh --enabled; then
+          if grep -q '^\[check\.cqa\]' panschema.toml; then
             echo "active=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -299,14 +298,30 @@ jobs:
       - name: Grade the baseline against the benchmark (cqa-grader)
         # The benchmark is answerable, not just well-formed: the grader's
         # naive baseline must reach every anchor over the Turtle just
-        # generated and get no question wrong. A closed-world negative it
-        # leaves unanswered is tolerated, since the baseline never asserts
-        # absence. The script reads the dataset, version, and paths from
-        # the manifests, and grading exits 2 when the package version
-        # (`[schema] version` in panschema-publish.toml, the field
-        # panschema's own pin check reads) is not the release the
-        # benchmark pins. A no-op until [check.cqa] is on (the gate above).
-        run: scripts/grade-baseline.sh
+        # generated, and every question must pass. A closed-world negative
+        # it leaves unanswered is allowed, since the baseline never asserts
+        # absence. The graph states the dataset and version it holds, and
+        # grading refuses one that is not the benchmark's target, so a
+        # version drift fails here as it does in panschema's pin check.
+        # The two paths follow panschema.toml's naming
+        # (site/artifacts/<name>.ttl and <name>-benchmark.ttl), the name
+        # read from the schema path so a renamed copy runs unchanged. On a
+        # failed grade (exit 1) the baseline's trace is printed, since
+        # what it retrieved for the failing question is where a fix starts.
+        if: steps.cqa-gate.outputs.active == 'true'
+        run: |
+          schema=$(scripts/schema-path.sh)
+          [ -n "$schema" ] || { echo "no [files] main in panschema-publish.toml" >&2; exit 2; }
+          name=$(basename "$schema" .yaml)
+          trace="$RUNNER_TEMP/baseline-trace.json"
+          cqa-grader grade --baseline --allow unanswered \
+            --benchmark "site/artifacts/$name-benchmark.ttl" \
+            --graph "site/artifacts/$name.ttl" \
+            --save-trace "$trace" || {
+            status=$?
+            if [ "$status" -eq 1 ]; then cat "$trace" >&2; fi
+            exit "$status"
+          }
 
       - name: Publish versioned schema docs (panschema)
         # Output layout: site/schema/main/ (edge), site/schema/current/

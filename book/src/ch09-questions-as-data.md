@@ -225,19 +225,19 @@ what the benchmark asserts, but each knows which claim it holds.
 One check of the other kind runs too, after the artifacts are
 generated. `cqa-grader` runs its own baseline retriever over
 `wine.ttl` and grades what it found against `wine-benchmark.ttl`,
-requiring no wrong answers (CI reads the four arguments below from the
-manifests, so a renamed copy of this repository runs the same step):
+requiring every question to pass and allowing a question left unanswered. (The
+graph states which dataset and version it holds, and CI derives both
+paths from the schema's name, so a renamed copy of this repository runs
+the same step.)
 
 ```console
-$ cqa-grader baseline --graph site/artifacts/wine.ttl \
-    --dataset worked-example --dataset-version 0.2.1 \
-    --benchmark site/artifacts/wine-benchmark.ttl --output trace.json
-$ cqa-grader grade --benchmark site/artifacts/wine-benchmark.ttl \
-    --trace trace.json --require no-wrong-answers
-wine-benchmark: grading cqa-grader baseline 0.1.0 over worked-example 0.2.1, requiring no wrong answers
+$ cqa-grader grade --baseline --allow unanswered \
+    --benchmark site/artifacts/wine-benchmark.ttl \
+    --graph site/artifacts/wine.ttl
+wine-benchmark: grading cqa-grader baseline 0.1.0 over worked-example 0.2.2, requiring every question to pass, allowing unanswered
   cq-02 lookup                  ok          recall 1.00  precision 0.02  retrieved 46
-  cq-03 closed-world-negative   unanswered  recall 1.00  precision 0.18  retrieved 11
-    closed-world-negative: unconnected anchors reached but the attempt does not assert absence
+  cq-03 closed_world_negative   unanswered  recall 1.00  precision 0.18  retrieved 11
+    absence-asserted (allowed): the key says none on record, and the attempt does not assert absence
   cq-04 attribution             ok          recall 1.00  precision 0.06  retrieved 47
   cq-05 synthesis               ok          recall 1.00  precision 0.13  retrieved 47
   cq-06 comparison              ok          recall 1.00  precision 0.09  retrieved 46
@@ -255,9 +255,9 @@ word matches it, or a regenerated graph missing records, and it says
 nothing about retrieval quality. The precision column is the cost of
 that recall, and it is the floor a retriever worth shipping has to
 clear, which is what the baseline is for. CQ 3 is left unanswered,
-since the baseline never asserts that something is absent, and the
-requirement tolerates that while still failing a wrong answer or a
-question not attempted; the negative is tested only by the first
+since the baseline never asserts that something is absent, and
+`--allow unanswered` lets that through while any other way of failing a
+question still fails the grade; the negative is tested only by the first
 check. The first check shows the key is sound; this one shows its
 records are reachable by lookup alone.
 

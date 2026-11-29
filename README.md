@@ -86,7 +86,6 @@ scripts/
   dev.sh                  # local hot-reload preview (book + versioned schema docs)
   rebuild.sh              # one-shot rebuild (mirrors CI)
   schema-path.sh          # resolves the schema path from panschema-publish.toml
-  grade-baseline.sh       # grades cqa-grader's baseline against the benchmark (CI's gate, Step 7 on)
 panschema.toml            # panschema manifest: generate (ttl/shacl/...) + check gates
 panschema.lock            # the cqa contract's resolved checksum (written by panschema fetch)
 panschema-publish.toml    # panschema's release + publish manifest
@@ -167,9 +166,8 @@ Confirm the six required tools are on `PATH`: `mdbook`, `mdbook-admonish`,
 
 CI installs one more binary once `[check.cqa]` is on in `panschema.toml`:
 **cqa-grader**, from Git (no release yet), whose naive baseline it grades
-against the benchmark over the generated Turtle
-(`scripts/grade-baseline.sh`). It is not part of the dev loop; install it
-only to run that gate locally:
+against the benchmark over the generated Turtle. It is not part of the
+dev loop; install it only to run that gate locally:
 `cargo install --git https://github.com/padamson/cqa-grader --locked cqa-grader`.
 
 > The Git installs above track each branch's tip, as CI does (it resolves
