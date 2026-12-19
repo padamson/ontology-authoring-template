@@ -252,8 +252,8 @@ why.
   referenced via `subclass_of` + prefixes, *not* LinkML `imports:`
   (which is for other LinkML schemas — only `linkml:types` is
   imported). (`class_uri` asserts identity, which ch04 rejects as too
-  strong; a slot that needs external grounding would use `slot_uri`,
-  but none do yet.)
+  strong; a slot that needs external grounding uses `slot_uri`, as
+  `name` does with `rdfs:label`.)
 - **Declare `default_range` once; never repeat it per slot.** A slot
   whose range is the default omits `range:` entirely, so a `range:`
   line always means the slot differs (an enum, a class, a `uri`, a

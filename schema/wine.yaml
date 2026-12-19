@@ -14,6 +14,9 @@ prefixes:
   linkml: https://w3id.org/linkml/
   wine: https://w3id.org/wine-linkml/
 
+  # Standard RDF vocabulary
+  rdfs: http://www.w3.org/2000/01/rdf-schema#
+
   # Foundational grounding: BFO and CCO
   obo: http://purl.obolibrary.org/obo/
   cco: https://www.commoncoreontologies.org/
@@ -211,6 +214,8 @@ slots:
     description: >-
       The name by which a kind, place, producer, or recommendation is
       known. Every class carries it.
+    # CALLOUT: label Maps name to rdfs:label so generated RDF records carry labels instead of an unmapped wine:name property.
+    slot_uri: rdfs:label
     # required: every competency question addresses its entities by
     # name.
     required: true

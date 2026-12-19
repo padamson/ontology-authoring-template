@@ -225,9 +225,35 @@ catalog's data in LinkML's terms:
 The data files did not change. The generated JSON Schema and Turtle now
 describe the two fields, where before they carried them as undeclared extras.
 
+## Labeling records in RDF
+
+Every class in the catalog carries a `name` slot, and through panschema 0.6 the
+Turtle writer emitted `rdfs:label` on each record automatically. In LinkML,
+though, a slot with no `slot_uri` projects into the schema's own namespace
+(`wine:name`), not `rdfs:label`.
+[panschema `4bc0b77`](https://github.com/padamson/panschema/commit/4bc0b77)
+(0.7.0) dropped the implicit label and writes `rdfs:label` only when the schema
+asks for it. Without that mapping, `wine.ttl` carried `wine:name` and no
+`rdfs:label` triples at all, so the baseline grader's lexical entity linker
+(Chapter 9) could not match question terms to records (and after
+[cqa-grader `d507845`](https://github.com/padamson/cqa-grader/commit/d507845),
+the grader refuses an unlabeled graph outright rather than scoring it as wrong
+answers).
+
+Adding the `rdfs:` prefix and `slot_uri: rdfs:label` on `name` {{#callout label}}
+makes the RDF mapping explicit in the schema itself:
+
+{{#diff wine-yaml-v9 wine-yaml-v10 context=4}}
+
+The data files did not change. Nothing in wine reads `wine:name`, which
+`slot_uri: rdfs:label` replaces in the generated RDF; with the mapping in place,
+records carry `rdfs:label` again and the baseline grade returns to five passed,
+`cq-03` unanswered, and zero wrong.
+
 ## Where it stands
 
-The schema is tagged `v0.2.2`. "Saying the range once" changed nothing a
+The schema is tagged `v0.2.2`, with "Labeling records in RDF" riding `main`
+ahead of the next release. "Saying the range once" changed nothing a
 consumer of the schema could see, so it rode the bleeding edge without a
 release. "Records or references" is different. The Turtle, the shapes, and the
 JSON Schema panschema generates are the same before and after, but a reader who
