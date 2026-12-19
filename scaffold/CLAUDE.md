@@ -178,15 +178,26 @@ everything a push does but deploying nothing. That run is what tests a
 Dependabot PR. `.github/dependabot.yml` proposes action bumps once a week,
 grouped into one PR, which you merge by hand once it is green. That PR
 also moves mdbook and wasm-pack: `docs.yml` installs both through
-`taiki-e/install-action` with no version, so the action's pinned SHA is
-their pin, and the PR's release notes name a tool that moved. A new
-release can change the rendered book, so before merging a PR that moves
-one, install it locally, rebuild, and compare with the published site;
-after merging, move the version in any README install command that names it.
-To hold a tool back, write `tool: mdbook@<version>` in that step with a
-comment saying why. mdbook-listings is not in the action's manifest, so it
-keeps an exact `env:` pin and a `cargo install --locked` line; nothing
-watches that pin, since its releases are adopted on purpose.
+`taiki-e/install-action` (`tool: mdbook@0.5,wasm-pack`, holding mdbook on
+the 0.5 line for the `mdbook-admonish` fork's `feat/mdbook-0.5-compat`),
+so the action's pinned SHA is their pin. Because Dependabot can truncate
+long grouped release-note bodies (and `mdbook-listings verify` checks
+frozen sources, not rendered HTML), check the action's manifest diff
+before merging:
+
+```bash
+gh api repos/taiki-e/install-action/compare/<old-sha>...<new-sha> \
+  --jq '[.files[] | select(.filename == "manifests/mdbook.json" or .filename == "manifests/wasm-pack.json") | .filename]'
+```
+
+A new release can change the rendered book, so before merging a PR that
+moves either manifest, install it locally, rebuild, and compare with the
+published site; after merging, move the version in any README install
+command that names it. To hold a tool to an exact version, write
+`mdbook@0.5.4` in that step's `tool:` list with a comment saying why.
+mdbook-listings is not in the action's manifest, so it keeps an exact `env:`
+pin and a `cargo install --locked` line; nothing watches that pin, since
+its releases are adopted on purpose.
 
 Math is **opt-in** and not shipped in the stock template: to write `$…$`
 in chapters, enable `mdbook-katex` (pin `0.10.0`, ordered

@@ -121,16 +121,18 @@ jobs:
       # --- Release binaries (mdbook, and wasm-pack for panschema) ---
 
       - name: Install mdbook and wasm-pack (install-action)
-        # No version on either tool: the action resolves each from a
-        # manifest fixed at its pinned SHA, so the SHA is the tool pin and
-        # Dependabot's weekly actions PR moves it, naming any tool that
-        # moved in its release notes. `fallback: none` fails the step on a
-        # tool the manifest lacks rather than building it through
-        # cargo-binstall. To hold one back, write `mdbook@<version>` with a
-        # comment saying why.
+        # The action resolves each tool from a manifest fixed at its pinned
+        # SHA, so the SHA is the pin and Dependabot's weekly actions PR
+        # moves it (check the action's manifest compare diff before
+        # merging; see CLAUDE.md). mdbook is held on 0.5 because the
+        # mdbook-admonish fork targets feat/mdbook-0.5-compat, so a future
+        # 0.6 manifest requires a deliberate edit. `fallback: none` fails
+        # the step on a tool the manifest lacks rather than building it
+        # through cargo-binstall. To hold a tool to an exact version, write
+        # `mdbook@0.5.4` with a comment saying why.
         uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
-          tool: mdbook,wasm-pack
+          tool: mdbook@0.5,wasm-pack
           fallback: none
 
       - name: Read the installed wasm-pack version

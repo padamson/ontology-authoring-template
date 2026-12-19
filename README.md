@@ -155,10 +155,11 @@ npm install -g live-server
 The three `--version` pins match what CI installs, or your preview and
 the published book render differently. The `mdbook-listings` pin is the
 `env:` block in [`.github/workflows/docs.yml`](.github/workflows/docs.yml).
-CI installs mdbook and wasm-pack through `taiki-e/install-action`, whose
-pinned SHA fixes their versions, so they move in the weekly Dependabot
-actions PR (its release notes name a tool that moved). When one does,
-move its `--version` here after you merge that PR.
+CI installs mdbook (held on the `0.5` line for the `mdbook-admonish` fork)
+and wasm-pack through `taiki-e/install-action`, whose pinned SHA fixes
+their versions, so they move in the weekly Dependabot actions PR. Check
+the action's manifest diff before merging (see `CLAUDE.md`); when either
+tool moves, update its `--version` here after you merge that PR.
 
 Confirm the six required tools are on `PATH`: `mdbook`, `mdbook-admonish`,
 `mdbook-listings`, `panschema`, `mdbook-panschema`, `watchexec`
