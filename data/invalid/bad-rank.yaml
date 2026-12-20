@@ -1,0 +1,18 @@
+# Deliberately invalid: `rank` is 0, below the slot's minimum_value of 1.
+# Kept out of the conforming data and asserted to fail in CI.
+grapes:
+  - id: cabernet-sauvignon-grape
+    name: Cabernet Sauvignon
+wines:
+  - id: cabernet-sauvignon
+    name: Cabernet Sauvignon
+    made_from_grape: [cabernet-sauvignon-grape]
+foods:
+  - id: grilled-meat
+    name: Grilled meat
+pairing_recommendations:
+  - id: pr-bad-rank
+    name: Cabernet Sauvignon with grilled meat
+    wine: cabernet-sauvignon
+    food: grilled-meat
+    rank: 0

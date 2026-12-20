@@ -250,10 +250,34 @@ The data files did not change. Nothing in wine reads `wine:name`, which
 records carry `rdfs:label` again and the baseline grade returns to five passed,
 `cq-03` unanswered, and zero wrong.
 
+## Ranking pairings for a dish
+
+Chapter 1's fourth competency question asks for the *best* choice of wine for
+grilled meat, and one `PairingRecommendation` answers it. A pairing
+application rarely stops at one recommendation: if the first choice is not on
+hand, the next question is what comes second, and what comes after that.
+
+`confidence` is the wrong slot for that order. `confidence` measures how sure
+the source is about a recommendation, not where that recommendation sits in a
+preference list (a sommelier can be quite sure that a Merlot is a solid third
+choice). Adding an optional `rank` slot (`integer`, `minimum_value: 1`) to
+`PairingRecommendation` {{#callout rank}} separates preference order from
+certainty, with `1` as first choice and equal values marking a tie:
+
+{{#diff wine-yaml-v10 wine-yaml-v11 context=4}}
+
+The worked example (`data/wine-instances.yaml`) now carries four ranked
+recommendations for `grilled-meat`: `cabernet-sauvignon` at rank `1`,
+`bordeaux-wine` and `napa-zinfandel-2018` tied at rank `2`, and
+`sterling-merlot` at rank `3`. Single-recommendation dishes (`seafood-dish`
+and `roast-chicken`) leave `rank` unset. A recommendation with `rank: 0`
+(`data/invalid/bad-rank.yaml`) fails validation against `minimum_value: 1`.
+
 ## Where it stands
 
-The schema is tagged `v0.2.2`, with "Labeling records in RDF" riding `main`
-ahead of the next release. "Saying the range once" changed nothing a
+The schema is tagged `v0.3.0`, bundling "Labeling records in RDF" and "Ranking
+pairings for a dish" into a minor release because `rank` adds a slot to the
+schema. "Saying the range once" changed nothing a
 consumer of the schema could see, so it rode the bleeding edge without a
 release. "Records or references" is different. The Turtle, the shapes, and the
 JSON Schema panschema generates are the same before and after, but a reader who
@@ -265,9 +289,10 @@ checks `v0.2.1`'s data files with LinkML's validator, or with a current
 panschema, finds two fields the schema does not declare.
 
 (The benchmark Chapter 9 builds pins the version its claims were verified
-against, so its two pins moved to `0.2.1`, and then to `0.2.2`, and each time
-every claim re-verified against the new version. `v0.2.1` is also the first release whose package contains the
-benchmark, so its page gains a `current/` alias too.)
+against, so its two pins moved to `0.2.1`, `0.2.2`, and now `0.3.0`, and each
+time every claim re-verified against the new version. `v0.2.1` is also the
+first release whose package contains the benchmark, so its page gains a
+`current/` alias too.)
 
 None of these refinements is a new N&M step; each came from using the ontology,
 not from the method. That is the second rule —

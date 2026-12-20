@@ -7,7 +7,7 @@ description: |-
   dish. It is built for applications that recommend good wine-and-food
   pairings.
 license: https://creativecommons.org/licenses/by/4.0/
-version: 0.2.2
+version: 0.3.0
 
 prefixes:
   # The LinkML metamodel and this schema's own namespace
@@ -113,6 +113,7 @@ classes:
       - rationale
       - source
       - confidence
+      - rank
 
   # CALLOUT: assessment The second recorded-judgment class: a sourced verdict on a vintage-specific wine kind, grounded exactly as the pairing recommendation is.
   VintageAssessment:
@@ -307,6 +308,14 @@ slots:
     # CALLOUT: bounds The prose promise "from 0 to 1" becomes a checked constraint.
     minimum_value: 0
     maximum_value: 1
+
+  # CALLOUT: rank Preference order among recommendations for the same dish (1 = first choice), kept separate from confidence so certainty and preference do not collapse into one number.
+  rank:
+    description: >-
+      Preference order among recommendations for the same dish,
+      with 1 as first choice. Equal values indicate a tie.
+    range: integer
+    minimum_value: 1
 
   verdict:
     description: >-

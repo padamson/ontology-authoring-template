@@ -45,7 +45,7 @@ allow-long-lines = true
 tag = "wine-instances-v1"
 source = "../data/wine-instances.yaml"
 frozen = "src/listings/wine-instances-v1.yaml"
-sha256 = "01d098c9a4b6ce349f74bb5f05a14edb8fc37a5a3fce0947c7b282ede9af03f9"
+sha256 = "ff3df5e943eec9c651cffa316004699ee3e6a5a40b15fb95003d08166f01ca78"
 allow-long-lines = true
 
 [[listing]]
@@ -105,3 +105,9 @@ tag = "wine-yaml-v10"
 source = "../schema/wine.yaml"
 frozen = "src/listings/wine-yaml-v10.yaml"
 sha256 = "4fb0426ca084f2c50fa4036a9f9f367a2e47d570ce6374b4f4856595a00c51cf"
+
+[[listing]]
+tag = "wine-yaml-v11"
+source = "../schema/wine.yaml"
+frozen = "src/listings/wine-yaml-v11.yaml"
+sha256 = "e077b888e1a7c7773c7fbe3b8a8d95e26ac1e9aafcf5f41aa6d183953e57a833"

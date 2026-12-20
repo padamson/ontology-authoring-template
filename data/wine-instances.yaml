@@ -154,6 +154,39 @@ pairing_recommendations:
       palate between bites.
     source: House sommelier
     confidence: 0.9
+    rank: 1
+  - id: pr-bordeaux-grilledmeat
+    name: Bordeaux with grilled meat
+    wine: bordeaux-wine
+    food: grilled-meat
+    rationale: >-
+      A full-bodied Cabernet-Merlot blend brings firm tannins and a dry
+      finish that match grilled red meat nearly as well as a varietal
+      Cabernet Sauvignon.
+    source: House sommelier
+    confidence: 0.85
+    rank: 2
+  - id: pr-napazin-grilledmeat
+    name: Napa Zinfandel 2018 with grilled meat
+    wine: napa-zinfandel-2018
+    food: grilled-meat
+    rationale: >-
+      The full body and strong flavor of the 2018 vintage stand up to
+      the char and smoke of grilled meat, making it an equal second
+      choice beside Bordeaux.
+    source: House sommelier
+    confidence: 0.85
+    rank: 2
+  - id: pr-merlot-grilledmeat
+    name: Sterling Vineyards Merlot with grilled meat
+    wine: sterling-merlot
+    food: grilled-meat
+    rationale: >-
+      Medium body and softer tannins give a gentler pairing with grilled
+      meat when a less tannic red is preferred.
+    source: House sommelier
+    confidence: 0.8
+    rank: 3
   - id: pr-chardonnay-seafood
     name: Napa Chardonnay with a seafood dish
     wine: napa-chardonnay
