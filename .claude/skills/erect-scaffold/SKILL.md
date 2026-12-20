@@ -25,14 +25,16 @@ schema-name-agnostic (CI, hooks, and scripts read the schema path from
 edits and stays exactly as is:
 
 - **Kept:** `.github/`, `.pre-commit-config.yaml`, `.yamllint`,
-  `LICENSE-APACHE`, `scripts/`, `skills/`, `.claude/settings.json` (the
+  `LICENSE-APACHE`, `scripts/`, `skills/`, `.agents/skills.json`,
+  `.claude/settings.json` (the
   sandbox settings an instance shares with this template), and `.claude/skills/`
   (`setup-ontology`, plus the symlink to the shipped authoring skill —
   `setup-ontology` Step 8 swaps that carried copy for a managed install).
 - **Replaced from `scaffold/`:** `schema/`, `data/` (the wine A-box and
   benchmark give way to the blank benchmark stub), `book/src/`,
   `book/book.toml`, `book/listings.toml`, `panschema.toml`,
-  `panschema-publish.toml`, `README.md`, `CLAUDE.md`, and `.gitignore`
+  `panschema-publish.toml`, `README.md`, `AGENTS.md`, `CLAUDE.md`, and
+  `.gitignore`
   (see below).
 
 The `.gitignore` swap is the one replacement that is not about wine. Both
@@ -91,7 +93,7 @@ promote needs, so a partial scaffold can't leave the repo half-built:
 for f in schema/myschema.yaml data/myschema-benchmark.yaml \
          book/src/SUMMARY.md book/src/introduction.md \
          book/book.toml book/listings.toml book/soft-wrap.css panschema.toml \
-         panschema-publish.toml README.md CLAUDE.md \
+         panschema-publish.toml README.md AGENTS.md CLAUDE.md \
          .gitignore; do
   test -e "scaffold/$f" || echo "MISSING: scaffold/$f"
 done
@@ -132,7 +134,7 @@ command -v panschema >/dev/null || { echo "panschema is not on PATH"; exit 1; }
 # LICENSE is the CC BY grant on the wine book; LICENSE-APACHE stays, since
 # it covers the scaffold below.
 git rm -rq schema data book/src book/book.toml book/listings.toml \
-  panschema.toml panschema.lock panschema-publish.toml README.md CLAUDE.md \
+  panschema.toml panschema.lock panschema-publish.toml README.md AGENTS.md CLAUDE.md \
   LICENSE
 
 # Promote the blank scaffold baseline to the repo root. Copying a
@@ -143,7 +145,7 @@ cp -R scaffold/book/src book/
 cp scaffold/book/book.toml scaffold/book/listings.toml book/
 cp scaffold/book/soft-wrap.css book/            # harmless if identical
 cp scaffold/panschema.toml scaffold/panschema-publish.toml .
-cp scaffold/README.md scaffold/CLAUDE.md scaffold/.gitignore .
+cp scaffold/README.md scaffold/AGENTS.md scaffold/CLAUDE.md scaffold/.gitignore .
 
 # Remove the one-time bootstrap tooling: the scaffold (it still says
 # myschema, correct for the template and stale here), this skill, and the
@@ -156,7 +158,7 @@ git rm -rq scaffold .claude/skills/erect-scaffold .claude/skills/README.md
 # the promoted schema, which fails on a file git has never seen.
 git add schema data book/src book/book.toml book/listings.toml \
   book/soft-wrap.css panschema.toml panschema-publish.toml \
-  README.md CLAUDE.md .gitignore
+  README.md AGENTS.md CLAUDE.md .gitignore
 
 # Regenerate the lockfile for the fresh manifest (downloads the pinned
 # cqa contract into panschema's local cache), then stage it.
@@ -203,7 +205,7 @@ commit. That is expected.
 
 ## Step 5 — hand off
 
-Don't commit unless asked (trunk-based on `main` — see the new `CLAUDE.md`).
+Don't commit unless asked (trunk-based on `main` — see the new `AGENTS.md`).
 Tell the user what changed and what's next: run **setup-ontology** to
 rename `myschema` to their schema's name and set the namespace, then start
 Step 1 with **ontology-authoring-advance-step**. A quick `git status` shows the swap as a

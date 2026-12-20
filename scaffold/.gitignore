@@ -16,7 +16,7 @@ book/schema-link.js
 # Managed agent skills, materialized by `npx skills add`. The pin lives in
 # skills-lock.json (committed); the content is fetched, like panschema's
 # dependency cache, so it is not vendored here.
-/.agents/
+/.agents/skills/
 # The Claude Code entries are fetched copies, so tracking them would commit
 # content the lockfile already pins. Track a skill entry only when its
 # target is tracked in this repo — a skill you author here would need a `!`

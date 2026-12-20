@@ -32,7 +32,7 @@ repos:
         # each dataset against its own schema, plus the `[check.cqa]`
         # cross-graph gates. The cqa contract is a pinned dependency
         # resolved from panschema's local cache, so run `panschema fetch`
-        # once after cloning (CLAUDE.md "Building"); after that the hook
+        # once after cloning (AGENTS.md "Building"); after that the hook
         # is offline.
         entry: panschema verify --strict
         language: system

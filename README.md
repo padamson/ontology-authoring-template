@@ -52,7 +52,7 @@ The sequence:
    namespace, a one-sentence domain purpose, and a licence for your
    ontology (the `license:` field ships in the generated RDF, so the skill
    will not guess it). It renames the `myschema` placeholder, rewrites the
-   README and `CLAUDE.md` to describe your ontology, and builds the book
+   README and `AGENTS.md` to describe your ontology, and builds the book
    to show the rename is clean. All of this runs inside the session.
 4. **Enable GitHub Pages.** In the repo's Settings → Pages, set the source
    to "GitHub Actions" (`setup-ontology` offers to do it for you), or the
@@ -158,7 +158,7 @@ the published book render differently. The `mdbook-listings` pin is the
 CI installs mdbook (held on the `0.5` line for the `mdbook-admonish` fork)
 and wasm-pack through `taiki-e/install-action`, whose pinned SHA fixes
 their versions, so they move in the weekly Dependabot actions PR. Check
-the action's manifest diff before merging (see `CLAUDE.md`); when either
+the action's manifest diff before merging (see `AGENTS.md`); when either
 tool moves, update its `--version` here after you merge that PR.
 
 Confirm the six required tools are on `PATH`: `mdbook`, `mdbook-admonish`,

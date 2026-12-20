@@ -29,7 +29,7 @@ Ask the user for the schema name unless it's already given. Validate it:
 - is not `myschema`
 
 Also confirm the **w3id namespace** (default `https://w3id.org/<name>/`)
-and grab a **one-sentence domain purpose** for CLAUDE.md / the
+and grab a **one-sentence domain purpose** for AGENTS.md / the
 Introduction (`introduction.md`). If the
 user only gives a name, proceed with the default namespace and leave the
 purpose as a clearly-marked TODO rather than inventing a domain.
@@ -129,7 +129,7 @@ documenting the placeholder, and renaming it makes the documentation
 false. Steps 4 and 5 cover the files where a blind replace produces
 nonsense.
 
-## Step 4 — README & CLAUDE.md: rewrite, don't find-replace
+## Step 4 — README & AGENTS.md: rewrite, don't find-replace
 
 These contain `myschema` *inside template-bootstrap instructions*. A
 find-replace would leave self-referential nonsense like "rename `<name>`
@@ -140,10 +140,11 @@ to your schema's name". Instead:
   identifier/path references (`schema/myschema.yaml`, the freeze tag) to
   `<name>`. The README should now describe *this* ontology, not the
   template.
-- **CLAUDE.md** — delete the top "> **This is a template.** …" blockquote
+- **AGENTS.md** — delete the top "> **This is a template.** …" blockquote
   and replace the `# myschema` heading with `# <name>`; rename the
   identifier/path references in the body; fill the domain purpose with
-  the user's one-sentence answer (or a marked TODO).
+  the user's one-sentence answer (or a marked TODO). (`CLAUDE.md` is only
+  `@AGENTS.md` and needs no edit.)
 
 ## Step 5 — the book chapters
 
@@ -183,7 +184,7 @@ and is expected to survive setup.
 
 ## Step 7 — hand off
 
-Don't commit unless asked (trunk-based on `main` — see CLAUDE.md). Tell
+Don't commit unless asked (trunk-based on `main` — see AGENTS.md). Tell
 the user what changed and what's left to them: writing the Introduction
 (`introduction.md`), setting the schema `version:`, and starting Step 1 —
 which is the
@@ -265,7 +266,7 @@ it, and its removal lands as an ordinary deletion commit.)
 
    If the user prefers to keep and adapt a local copy of the authoring
    skill, that is a legitimate choice. Leave it out of the `git rm` and
-   the install, and record it in the repo's CLAUDE.md so the fork is
+   the install, and record it in the repo's AGENTS.md so the fork is
    deliberate rather than discovered later.
 
 The bootstrapped instance then carries no template tooling of its own,
@@ -276,6 +277,6 @@ if the user asks.
 ## Boundaries
 
 - Tool mechanics (freezing, directives) → the **mdbook-listings** skill.
-- Standing conventions (grounding-by-URI, voice, lessons) → **CLAUDE.md**.
+- Standing conventions (grounding-by-URI, voice, lessons) → **AGENTS.md**.
 - The per-step authoring loop → the **ontology-authoring-advance-step**
   skill (installed from the template, not carried).

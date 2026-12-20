@@ -124,7 +124,7 @@ jobs:
         # The action resolves each tool from a manifest fixed at its pinned
         # SHA, so the SHA is the pin and Dependabot's weekly actions PR
         # moves it (check the action's manifest compare diff before
-        # merging; see CLAUDE.md). mdbook is held on 0.5 because the
+        # merging; see AGENTS.md). mdbook is held on 0.5 because the
         # mdbook-admonish fork targets feat/mdbook-0.5-compat, so a future
         # 0.6 manifest requires a deliberate edit. `fallback: none` fails
         # the step on a tool the manifest lacks rather than building it

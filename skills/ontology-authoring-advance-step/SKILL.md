@@ -3,18 +3,18 @@ name: ontology-authoring-advance-step
 description: Advance a LinkML ontology book one Noy & McGuinness step, in a repo built from the ontology-authoring-template (a `schema/` + `book/` pair with frozen mdbook-listings snapshots). Advances the schema only as the worked example demands, adds inline callouts, re-freezes a new listing tag (avoiding the stale-frozen-bytes foot-gun), writes the chapter prose in the N&M voice, reconciles carried-in deferrals, and verifies the build. Use when the user says "write the next chapter", "do Step N", "advance the schema", "work on ch0N", or wants to move the book forward one N&M step.
 license: Apache-2.0
 metadata:
-  version: "0.1.3"
+  version: "0.1.4"
 ---
 
 # Advance one N&M step-chapter
 
 The connective workflow for moving the book forward one *Ontology
 Development 101* step. It orchestrates the schema edit, the re-freeze,
-and the prose so they stay consistent — the thing neither CLAUDE.md (the
+and the prose so they stay consistent — the thing neither AGENTS.md (the
 standing conventions) nor the mdbook-listings skill (the tool mechanics)
 owns by itself.
 
-Read **CLAUDE.md** first — its "Authoring with mdbook-listings",
+Read **AGENTS.md** first — its "Authoring with mdbook-listings",
 "freeze foot-gun", and "Conventions" sections are binding and not
 repeated here.
 
@@ -25,7 +25,7 @@ repeated here.
   don't hardcode it.
 - Find the next chapter to advance. The Introduction is the unnumbered
   prefix chapter (`introduction.md`); the seven N&M steps are ch01…ch07,
-  so the rendered Chapter N is N&M Step N (mapping in CLAUDE.md). The next
+  so the rendered Chapter N is N&M Step N (mapping in AGENTS.md). The next
   target is the
   first step stub still at scaffold state (only seeded N&M quotes +
   HTML-comment CHARTER/OUTLINE/DEFERRALS/CHECKLIST, no authored prose).
@@ -40,7 +40,7 @@ repeated here.
 ## Step 1 — advance the schema, demand-driven
 
 Edit `schema/<name>.yaml` **only as the Appendix A worked example
-requires** (demand-driven dogfood — CLAUDE.md). If a class or slot can't
+requires** (demand-driven dogfood — AGENTS.md). If a class or slot can't
 be justified by the worked example yet, it doesn't go in. Grounding is by
 URI (`subclass_of` + prefixes), never LinkML `imports:`.
 
@@ -48,10 +48,10 @@ Verify the upper-ontology **category**, not just that the IRI resolves
 (LESSON): don't ground a Quality as an Information Content Entity.
 
 Put callouts on what the prose will reference as **inline**
-`# CALLOUT:` markers in the YAML — never sidecar TOML (CLAUDE.md reserves
+`# CALLOUT:` markers in the YAML — never sidecar TOML (AGENTS.md reserves
 sidecar for generated/third-party listings).
 
-The competency questions are data (CLAUDE.md "Competency questions are
+The competency questions are data (AGENTS.md "Competency questions are
 data"). **At Step 1**, write each question as a record in
 `data/<name>-benchmark.yaml` — the cqa contract's `question`,
 `ground_truth`, `answer_kind`, and the `expected_anchors` a correct
@@ -105,7 +105,7 @@ out — those go in private notes.
 - For every new "deferred to Chapter X / Step N" you write in the prose,
   add a matching `[ ]` TODO in *that* chapter's CARRIED-IN DEFERRALS
   HTML-comment block, citing this chapter as the source. Write the prose
-  deferral and the scaffold TODO **together** (CLAUDE.md) — nothing
+  deferral and the scaffold TODO **together** (AGENTS.md) — nothing
   promised may be dropped.
 
 ## Step 5 — run the checklist & verify
@@ -135,7 +135,7 @@ expand anyway. (Before 0.3.0 mdbook expanded it, logged `ERROR`, and
 exited 0, so on an older pin read the build output for `ERROR`.) Escape
 a directive meant as documentation as `\{{#include …}}`. If callouts seem missing, suspect a **stale
 `site/`** first — confirm the freshly built `book/build/<chapter>.html`
-has `callout-badge` elements before debugging deeper (CLAUDE.md).
+has `callout-badge` elements before debugging deeper (AGENTS.md).
 
 - Optional sanity check: build the panschema class graph and treat
   island (disconnected) nodes as bugs to explain or remove (LESSON).
@@ -145,18 +145,18 @@ has `callout-badge` elements before debugging deeper (CLAUDE.md).
 Now that the chapter is authored, delete its HTML-comment scaffold block
 (CHARTER/OUTLINE/CHECKLIST and its own discharged CARRIED-IN DEFERRALS) —
 only unwritten chapters keep scaffolds, since their CARRIED-IN blocks still
-hold live forward-TODOs (CLAUDE.md: "Strip a chapter's scaffold once
+hold live forward-TODOs (AGENTS.md: "Strip a chapter's scaffold once
 finalized"). The forward deferrals this chapter wrote live in *later*
 chapters' scaffolds, so nothing is lost.
 
 The schema edit, any new freeze tag, and the chapter prose are **one
-change** (CLAUDE.md: schema edits are chapter-scoped; trunk-based on
+change** (AGENTS.md: schema edits are chapter-scoped; trunk-based on
 `main`). Don't propose a feature branch. Commit only if the user asks.
 
 ## Boundaries
 
 - Tool mechanics → the **mdbook-listings** skill.
-- Standing conventions, voice, lessons → **CLAUDE.md**.
+- Standing conventions, voice, lessons → **AGENTS.md**.
 - The one-time bootstrap (discarding the template's showcase, renaming
   the `myschema` placeholder) happens before this skill ever runs, and
   its skills live only in the template's own checkout. If the schema
