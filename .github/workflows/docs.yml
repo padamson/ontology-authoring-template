@@ -3,10 +3,12 @@ name: Build and publish docs
 on:
   push:
     branches: [main]
-  # A pull request gets the same build and verification as a push, Pages
-  # artifact included, but no deploy. This is what tests a Dependabot PR
-  # before it is merged by hand; the repo itself is trunk-based, so a human
-  # rarely opens one.
+  # A pull request runs the same steps as a push, Pages artifact included,
+  # but deploys nothing. The checks that read the checkout see the PR's
+  # changes; `panschema publish` reads `main`, so it tests the PR's tools
+  # against `main`'s content. This is what tests a Dependabot PR before it
+  # is merged by hand; the repo itself is trunk-based, so a human rarely
+  # opens one.
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -25,21 +27,15 @@ concurrency:
 # actions/upload-artifact, ...) into Node 24 ahead of the June 2026
 # default flip. Removes the deprecation warnings; safe to drop this
 # env block once Node 24 becomes the runner default.
+#
+# mdbook and wasm-pack are pinned through taiki-e/install-action's SHA
+# (their install step says how). The four `--git` installs below
+# (panschema, mdbook-listings, mdbook-admonish, cqa-grader) deliberately
+# resolve branch tips — this template is the active-iteration dogfood
+# slot for mdbook-listings, so changes to rendered listings show here
+# before a release carries them to the pinned schema books.
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
-  # Exact pins, not ranges. This book's premise is frozen listings, so a
-  # rerun of an unchanged commit must render identically, and an unpinned
-  # tool breaks that on a day nobody touched the repo. mdbook-listings
-  # 0.2.1 is the proof that patch releases are not safe here: it changed
-  # rendered output (backticks in a caption became code) within a patch
-  # bump, so semver protects nothing for a tool that renders the published
-  # artifact. mdbook and wasm-pack get the same exactness from the
-  # install-action SHA (their install step says how), so only a tool that
-  # action's manifest lacks is pinned here. Keep the value in step with the
-  # local binary the README installs. The three `--git` installs below
-  # (panschema, mdbook-admonish, cqa-grader) deliberately resolve branch
-  # tips — the dogfood-matrix convention, not an oversight.
-  MDBOOK_LISTINGS_VERSION: "0.3.0"
 
 jobs:
   # The pre-commit hook is per-clone and `--no-verify` skips it, so assert
@@ -106,6 +102,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha=$(gh api repos/padamson/panschema/commits/main --jq .sha)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve latest mdbook-listings main SHA
+        id: mdbook-listings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api repos/padamson/mdbook-listings/commits/main --jq .sha)
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       - name: Resolve mdbook-admonish fork branch SHA
@@ -180,15 +184,15 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cargo/bin/mdbook-listings
-          key: mdbook-listings-${{ runner.os }}-${{ env.MDBOOK_LISTINGS_VERSION }}
+          key: mdbook-listings-${{ runner.os }}-${{ steps.mdbook-listings.outputs.sha }}
 
-      - name: Install mdbook-listings from crates.io
-        # Switched off git-main to the released crate (v0.1.1, 2026-08-01):
-        # everything the prerelease dogfood exercised — appendix numbering,
-        # captions, list-of-listings, the soft-wrap/font-load badge fixes —
-        # is in the release, so there's no reason left to track git.
+      - name: Install mdbook-listings from main
         if: steps.cache-mdbook-listings.outputs.cache-hit != 'true'
-        run: cargo install mdbook-listings --version ${{ env.MDBOOK_LISTINGS_VERSION }} --locked
+        run: |
+          cargo install --git https://github.com/padamson/mdbook-listings \
+            --rev ${{ steps.mdbook-listings.outputs.sha }} \
+            --locked --force \
+            mdbook-listings
 
       - name: Cache mdbook-admonish binary
         id: cache-mdbook-admonish

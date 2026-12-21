@@ -103,17 +103,18 @@ skills/                   # shipped: ontology-authoring-advance-step
 The build uses four Rust binaries and a file watcher (all required for
 the dev loop), plus an optional static server for browser auto-reload.
 Three of the binaries are maintained by this template's author.
-`mdbook-listings` is on crates.io; `panschema` and the `mdbook-admonish`
-fork are installed **from Git**, so a plain `cargo install <name>` won't
-find them.
+`mdbook-listings` is also on crates.io, but this repo installs all three
+(`panschema`, `mdbook-listings`, and the `mdbook-admonish` fork) **from
+Git**, so a plain `cargo install <name>` does not match what CI runs here.
 
-> **Heads up — you're tracking a branch tip and a fork.** `mdbook-admonish`
+> **Heads up — you're tracking branch tips and a fork.** `mdbook-admonish`
 > is a fork branch (`feat/mdbook-0.5-compat`, pending upstream release),
-> and `panschema` is not yet published to crates.io. The template dogfoods
-> these in-development tools, and CI installs each from its branch tip,
-> resolved to a commit on every run in
+> `panschema` is not yet published to crates.io, and this template is the
+> active-iteration dogfood repo for `mdbook-listings`. CI installs each
+> from its branch tip, resolved to a commit on every run in
 > [`.github/workflows/docs.yml`](.github/workflows/docs.yml). Pass
-> `--rev <sha>` to `cargo install` if you need a fixed revision.
+> `--rev <sha>` to `cargo install` if you need a fixed revision (or pin a
+> crates.io release of `mdbook-listings` in downstream schema repos).
 
 **Prerequisites:** a Rust toolchain (`cargo`); optionally Node.js (for
 in-browser auto-reload).
@@ -122,7 +123,7 @@ in-browser auto-reload).
 |---|---|---|
 | **mdbook** | renders `book/` to HTML | crates.io (rust-lang) |
 | **mdbook-admonish** *(fork)* | the `admonish` blocks used for N&M quotes and jargon notes | a fork branch — upstream isn't yet compatible with mdbook 0.5; the `feat/mdbook-0.5-compat` branch adds that compat, pending an upstream release |
-| **mdbook-listings** | the frozen-listing preprocessor at the heart of this template: `freeze` a schema snapshot, embed it with `{{#include}}`, annotate with `{{#callout}}`, diff versions with `{{#diff}}` | crates.io |
+| **mdbook-listings** | the frozen-listing preprocessor at the heart of this template: `freeze` a schema snapshot, embed it with `{{#include}}`, annotate with `{{#callout}}`, diff versions with `{{#diff}}` | from Git (`main` tip here; releases on crates.io) |
 | **panschema** | generates the versioned schema HTML docs, an interactive class-graph viz, and RDF from the LinkML schema; needs `wasm-pack` to build its embedded viz | from Git |
 | **mdbook-panschema** | installs the book→schema toolbar link (`schema-link.js`/`.css`), configured by `[book_link]` in `panschema-publish.toml` | from Git (panschema workspace) |
 | **watchexec** *(required)* | the file watcher that drives the `scripts/dev.sh` rebuild-on-save loop | crates.io |
@@ -137,7 +138,7 @@ cargo install --git https://github.com/padamson/mdbook-admonish \
   --branch feat/mdbook-0.5-compat --locked mdbook-admonish
 
 # the frozen-listings preprocessor (central to this template)
-cargo install mdbook-listings --version 0.3.0 --locked
+cargo install --git https://github.com/padamson/mdbook-listings --locked mdbook-listings
 
 # panschema (schema docs + graph + RDF); wasm-pack builds its embedded viz.
 # One install, two binaries: the panschema crate also ships mdbook-panschema,
@@ -152,9 +153,8 @@ cargo install watchexec-cli --locked
 npm install -g live-server
 ```
 
-The three `--version` pins match what CI installs, or your preview and
-the published book render differently. The `mdbook-listings` pin is the
-`env:` block in [`.github/workflows/docs.yml`](.github/workflows/docs.yml).
+The two `--version` pins match what CI installs, or your preview and
+the published book render differently.
 CI installs mdbook (held on the `0.5` line for the `mdbook-admonish` fork)
 and wasm-pack through `taiki-e/install-action`, whose pinned SHA fixes
 their versions, so they move in the weekly Dependabot actions PR. Check
@@ -209,9 +209,9 @@ Chapters can then write `$…$` / `$$…$$`. Notes:
   published docs render math too. Add a tool to the `install-action`
   step's `tool:` list when the action's manifest carries it
   ([`manifests/`](https://github.com/taiki-e/install-action/tree/main/manifests)).
-  It does not carry mdbook-katex, so mirror the `mdbook-listings` install:
-  an `MDBOOK_KATEX_VERSION: "0.10.0"` pin in the `env:` block, a cache
-  keyed on it, and `cargo install mdbook-katex --version ${{ env.MDBOOK_KATEX_VERSION }} --locked`.
+  It does not carry mdbook-katex, so add an `MDBOOK_KATEX_VERSION: "0.10.0"`
+  pin in the `env:` block, a cache keyed on it, and
+  `cargo install mdbook-katex --version ${{ env.MDBOOK_KATEX_VERSION }} --locked`.
 
 ## Versioning
 
@@ -336,11 +336,8 @@ see, ask a non-interactive shell:
 bash -c 'for t in panschema mdbook-panschema mdbook-listings mdbook-admonish; do command -v $t; $t --version; done'
 ```
 
-CI installs `panschema` and the fork from their branch tips, so a debug
-build of each tip is what CI runs. `mdbook-listings` comes from the
-crates.io release pinned in `docs.yml`, so a debug build of its `main` can
-be ahead of CI, and the published book can render a listing differently
-from your preview.
+CI installs `panschema`, `mdbook-listings`, and the `mdbook-admonish` fork
+from their branch tips, so a debug build of each tip is what CI runs.
 
 ### Seams for external tooling
 

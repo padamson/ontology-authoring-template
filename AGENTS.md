@@ -55,16 +55,17 @@ conventions on top of the tool:
   `wine-yaml-v<N>`. Each chapter that advances the schema bumps
   the tag so earlier chapters keep pointing at the snapshot they
   froze:
-  `cd book && mdbook-listings freeze ../schema/wine.yaml --tag wine-yaml-v2 --force`
+  `cd book && mdbook-listings freeze ../schema/wine.yaml --tag wine-yaml-v2 --force --update-refs`
+  (check any line range `freeze` flags with `check the range`).
 - **Captions never name the artifact.** `show-listing-provenance = true`
   in `book.toml` renders the source path and frozen tag under every
   caption, so a caption that repeats `schema/wine.yaml` or its tag says it twice. A
   caption states what the reader is looking at *and why it is here*, or
   it is omitted — the provenance line already covers what the listing is.
   The full rule set is `references/captions.md` in the mdbook-listings
-  skill. Keep the local binary at or past the CI pin: 0.2.0 ignores the
-  key silently, so a stale local binary previews without the line CI
-  renders with.
+  skill. Keep the local binary at or past 0.2.1 (and current with `main`,
+  which CI runs): 0.2.0 ignores the key silently, so a stale local binary
+  previews without the line CI renders with.
 - **Callouts on files we author here** (e.g. `schema/wine.yaml`)
   go *inline* as `# CALLOUT:` markers — never sidecar TOML, which is
   reserved for generated/third-party/no-comment-syntax listings.
@@ -99,8 +100,8 @@ will rebuild from the *old* frozen bytes, so callout/listing changes
 won't appear until you re-freeze. The loop:
 
 1. Edit `schema/wine.yaml` (markers and all).
-2. `cd book && mdbook-listings freeze ../schema/wine.yaml --tag <tag> --force`
-   (writing `book/src/listings/<tag>.yaml` — itself watched — triggers the rebuild).
+2. `cd book && mdbook-listings freeze ../schema/wine.yaml --tag <tag> --force --update-refs`
+   (writing `book/src/listings/<tag>.yaml` — itself watched — triggers the rebuild; inspect any range flagged `check the range`).
 3. Hard-refresh the browser (Cmd+Shift+R) to bust cached CSS/JS/HTML.
 
 If callouts seem missing, suspect a **stale `site/`** first: confirm
@@ -167,9 +168,10 @@ docs site (schema HTML + the book) is built and deployed by
 republishes each tag listed in `panschema-publish.toml`'s `versions`, so
 push a release tag together with the commit that lists it.
 
-`docs.yml` also runs on a pull request into `main`, building and verifying
-everything a push does but deploying nothing. That run is what tests a
-Dependabot PR. `.github/dependabot.yml` proposes action bumps once a week,
+`docs.yml` also runs on a pull request into `main`, running the same steps
+as a push without deploying. Checks that read the checkout see the PR's
+changes; `panschema publish` reads `main`, so it tests the PR's tools
+against `main`'s content. That run is what tests a Dependabot PR. `.github/dependabot.yml` proposes action bumps once a week,
 grouped into one PR, which you merge by hand once it is green. That PR
 also moves mdbook and wasm-pack: `docs.yml` installs both through
 `taiki-e/install-action` (`tool: mdbook@0.5,wasm-pack`, holding mdbook on
@@ -189,8 +191,9 @@ moves either manifest, install it locally, rebuild, and compare with the
 published site; after merging, move the README's matching `--version`. To
 hold a tool to an exact version, write `mdbook@0.5.4` in that step's
 `tool:` list with a comment saying why. mdbook-listings is not in the
-so it keeps an exact `env:` pin and a `cargo install --locked` line;
-nothing watches that pin, since its releases are adopted on purpose.
+action's manifest; this repo installs it from its `main` SHA in `docs.yml`
+(the active-iteration dogfood slot for the tool), while pinned schema
+books keep an exact `env:` pin and a `cargo install --locked` line.
 
 Math is **opt-in** and not shipped in the stock template: to write `$…$`
 in chapters, enable `mdbook-katex` (pin `0.10.0`, ordered

@@ -3,7 +3,7 @@ name: ontology-authoring-advance-step
 description: Advance a LinkML ontology book one Noy & McGuinness step, in a repo built from the ontology-authoring-template (a `schema/` + `book/` pair with frozen mdbook-listings snapshots). Advances the schema only as the worked example demands, adds inline callouts, re-freezes a new listing tag (avoiding the stale-frozen-bytes foot-gun), writes the chapter prose in the N&M voice, reconciles carried-in deferrals, and verifies the build. Use when the user says "write the next chapter", "do Step N", "advance the schema", "work on ch0N", or wants to move the book forward one N&M step.
 license: Apache-2.0
 metadata:
-  version: "0.1.4"
+  version: "0.1.5"
 ---
 
 # Advance one N&M step-chapter
@@ -70,8 +70,11 @@ the *old* bytes. Bump the tag and re-freeze from `book/`:
 
 ```bash
 cd book && mdbook-listings freeze ../schema/<name>.yaml \
-  --tag <name>-yaml-vN --force
+  --tag <name>-yaml-vN --force --update-refs
 ```
+
+`--update-refs` requires `mdbook-listings >= 0.4.0` (omit it on older
+pins); check any line range `freeze` flags with `check the range`.
 
 Bump `N` so earlier chapters keep pointing at the snapshot they froze.
 The benchmark freezes the same way (`../data/<name>-benchmark.yaml`, tag

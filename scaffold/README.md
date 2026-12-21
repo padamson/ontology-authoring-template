@@ -39,7 +39,8 @@ at the release `panschema.lock` pins, after which `panschema verify` /
 instance data, generates the machine-readable formats (via
 `panschema.toml`), grades cqa-grader's baseline against the benchmark
 once `[check.cqa]` is on (Step 7), builds the book, and deploys the
-combined site to Pages. A pull request gets the same build without the deploy, which is
+combined site to Pages. A pull request runs the same steps without deploying (checks reading the
+checkout see the PR's changes; `panschema publish` reads `main`), which is
 how a Dependabot PR (`.github/dependabot.yml`, weekly action bumps) is
 tested before you merge it.
 
