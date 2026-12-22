@@ -16,8 +16,8 @@ Work one N&M step at a time with the
 **`ontology-authoring-advance-step`** skill (*"do Step 1"*), a managed
 install pinned in `skills-lock.json` alongside `mdbook-listings` and
 `panschema-usage` (see `AGENTS.md` "Agent skills"): write
-`book/src/introduction.md`, then `book/src/ch01`…
-`ch07`, so the rendered Chapter N is N&M Step N. Each step advances
+`introduction.md`, then `ch01`…`ch07` (in `book/editions/1/src/`),
+so the rendered Chapter N is N&M Step N. Each step advances
 `schema/myschema.yaml` only as its worked example demands and freezes a
 listing snapshot the chapter embeds. Grounding is by URI — reference reuse
 vocabularies as prefixes, never LinkML `imports:`.
@@ -25,8 +25,8 @@ vocabularies as prefixes, never LinkML `imports:`.
 ## Building the book
 
 ```
-cd book && mdbook serve   # local preview with live reload
-cd book && mdbook build   # output to book/build/
+scripts/dev.sh                                                 # the whole site, as published
+cd "$(mdbook-panschema editions --authoring)" && mdbook serve  # one edition, live reload
 ```
 
 Preprocessors must be on `PATH`: `mdbook-listings`, the `mdbook-admonish`
@@ -38,9 +38,9 @@ at the release `panschema.lock` pins, after which `panschema verify` /
 (`.github/workflows/docs.yml`) checks the lockfile, verifies the
 instance data, generates the machine-readable formats (via
 `panschema.toml`), grades cqa-grader's baseline against the benchmark
-once `[check.cqa]` is on (Step 7), builds the book, and deploys the
+once `[check.cqa]` is on (Step 7), builds every book edition, and deploys the
 combined site to Pages. A pull request runs the same steps without deploying (checks reading the
-checkout see the PR's changes; `panschema publish` reads `main`), which is
+checkout see the PR's changes, the book included; `panschema publish` reads `main`), which is
 how a Dependabot PR (`.github/dependabot.yml`, weekly action bumps) is
 tested before you merge it.
 
@@ -51,7 +51,7 @@ schema/
   myschema.yaml           # source of truth (LinkML)
 data/
   myschema-benchmark.yaml # the competency questions as cqa benchmark records (Step 1)
-book/                     # mdbook documenting the N&M build
+book/editions/1/          # mdbook documenting the N&M build, first edition
 scripts/                  # dev loop, rebuild, schema-path, and baseline-grade helpers
 panschema.toml            # panschema manifest: generate (ttl/shacl/...) + check gates
 panschema.lock            # the cqa contract's resolved checksum (written by panschema fetch)

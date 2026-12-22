@@ -6,21 +6,39 @@ linkml = "1.7.0"
 [files]
 main = "schema/wine.yaml"
 
+# No `versions` or `current`: every `v<semver>` tag is a version and the
+# newest release is current, so a release is the version bump on main plus
+# its tag. Each version's header brand links to the edition covering it.
 [publishing]
-versions = ["v0.1.0", "v0.2.0", "v0.2.1", "v0.2.2", "v0.3.0"]
 edge = "main"
-# On each release: append the new tag to `versions` above and set
-# `current` to it, so `/schema/current/` aliases to the latest release
-# while `/schema/main/` stays the bleeding edge.
-current = "v0.3.0"
 output_dir = "site/schema"
 format = "html"
-# Header brand/home link target. Our publish dir is site/schema/<version>/,
-# so "../../" escapes back to the book root (works in both localhost dev
-# and the github.io deploy). The panschema default "../current/" assumes a
-# standalone schema-only deploy and is wrong for this book-nested layout.
-site_root_url = "../../"
 site_title = "Building wine"
+
+# The book is published in editions (AGENTS.md "Book editions"). A new
+# edition starts at a release: add its book directory and an entry whose
+# `from` is that release.
+[editions]
+output_dir = "site"
+
+[[editions.edition]]
+id = "1"
+name = "First edition"
+book = "book/editions/1"
+from = "v0.1.0"
+
+# Unpinned, so each plugin comes from PATH: the dogfood builds locally,
+# the docs.yml installs in CI. Listed only for their `install`, which
+# writes the gitignored assets into each edition's checkout.
+[editions.toolchain]
+
+[[editions.toolchain.plugin]]
+name = "mdbook-admonish"
+install = ["install", "."]
+
+[[editions.toolchain.plugin]]
+name = "mdbook-listings"
+install = ["install"]
 
 # Curated instance graphs published behind the schema page's in-page
 # selector (panschema feature 37). `name` labels each tab; `data` is
@@ -51,17 +69,19 @@ schema = "cqa"
 [publishing.pages.cqa]
 layout = "instances-first"
 
-# Book→schema toolbar links (the reverse of site_root_url above): with
-# two published pages, the toolbar button becomes a menu listing each
-# entry by its label. Assets are installed by `mdbook-panschema install
-# book` (see scripts/install-assets.sh) and are gitignored like the
-# other generated book assets.
+# Book→schema toolbar links: with two published pages, the toolbar button
+# becomes a menu listing each entry by its label. An entry aliasing
+# `current/` lists every version's docs, grouped by edition. The editions
+# build writes the toolbar asset into every page; for a bare `mdbook
+# serve`, scripts/install-assets.sh writes the gitignored copies.
 [[book_link]]
 schema_path = "schema/current/"
 label = "Wine schema"
 
-# The benchmark page follows the latest release, the same as the
-# schema's own entry above.
+# The benchmark page follows the latest release. Its path names the page
+# rather than the `current/` directory, so the toolbar gives a plain link
+# instead of a per-version menu: that menu lists every release, and the
+# ones before `v0.2.1` have no benchmark page.
 [[book_link]]
-schema_path = "schema/cqa/current/"
+schema_path = "schema/cqa/current/index.html"
 label = "CQ&A benchmark"

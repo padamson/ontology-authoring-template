@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # scripts/rebuild.sh
 #
-# Rebuild the combined site (book + versioned schema docs) into `site/`.
+# Rebuild the combined site (every edition + versioned schema docs) from
+# the working tree into `site/`.
 #
 # Mirrors what `.github/workflows/docs.yml` does in CI (minus the deploy
-# step). Producers (`panschema`, `mdbook-panschema`, `mdbook-listings`,
-# `mdbook-admonish`) are invoked by name and resolve via $PATH — the
-# consumer story, and what CI does. A wrapper that wants this script to
+# step), with the working tree in place of `main`. Producers (`panschema`,
+# `mdbook-panschema`, `mdbook-listings`, `mdbook-admonish`) are invoked by
+# name and resolve via $PATH — the consumer story, and what CI does. A wrapper that wants this script to
 # use different binaries prepends to PATH before invoking it.
 #
 # Called by `scripts/dev.sh` for the initial build and re-invoked on
@@ -34,33 +35,18 @@ done
 echo ""
 echo "==> [$(ts)] Rebuild the combined site:"
 
-# 1. Book — outputs to book/build/
-(
-  cd book
-  # Admonish CSS is gitignored (a produced asset); generate it once if
-  # missing so a fresh-clone dev loop is green — guarded because its
-  # installer can rewrite book.toml (watched by dev.sh) and would risk a
-  # rebuild loop. The schema-link and listings installs run every cycle
-  # instead: both are idempotent on book.toml (no loop), and both bake
-  # config into generated assets — a guarded schema-link install left a
-  # book_link edit pointing at a stale path until the assets were
-  # deleted by hand.
-  [ -f mdbook-admonish.css ] || mdbook-admonish install . >/dev/null 2>&1
-  mdbook-panschema install >/dev/null 2>&1
-  mdbook-listings install >/dev/null 2>&1
-  mdbook build
-)
+# Both steps run as in .github/workflows/docs.yml, in its order, with
+# --edge-from-worktree so the working tree stands in for `main`: local
+# edits, committed or not, appear immediately. CI omits the flag, so the
+# deployed site always reflects committed state.
 
-# 2. Versioned schema docs — site/schema/{main,current}/ (plus any
-# release tags once they exist).
-# --edge-from-worktree: render /schema/main/ from the working tree
-# rather than `git show main:schema/<name>.yaml`, so local edits
-# appear immediately. CI (.github/workflows/docs.yml) deliberately
-# omits this flag so deployed docs always reflect committed state.
+# 1. Versioned schema docs: site/schema/{main,current}/ and a directory
+# per release tag.
 panschema publish --edge-from-worktree
 
-# 3. Combine — book at site/ root, schema docs already at site/schema/
-mkdir -p site
-cp -r book/build/* site/
+# 2. Every edition at site/book/<id>/, and the current one at the site
+# root. The books are built in scratch copies, so nothing dev.sh watches
+# is written.
+mdbook-panschema editions --edge-from-worktree
 
 echo "==> [$(ts)] Done. Reload http://localhost:${PORT:-8000}/"

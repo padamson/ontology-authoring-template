@@ -3,12 +3,17 @@ name: Build and publish docs
 on:
   push:
     branches: [main]
+  # No tag trigger: a tag runs the workflow stored in its own commit, and
+  # a patch on an older line carries that line's workflow. Publish such a
+  # tag by dispatching this workflow on main.
   # A pull request runs the same steps as a push, Pages artifact included,
   # but deploys nothing. The checks that read the checkout see the PR's
-  # changes; `panschema publish` reads `main`, so it tests the PR's tools
-  # against `main`'s content. This is what tests a Dependabot PR before it
-  # is merged by hand; the repo itself is trunk-based, so a human rarely
-  # opens one.
+  # changes, and the editions build reads the checkout for `main`'s
+  # edition, so a PR that edits the book is built as it stands.
+  # `panschema publish` reads `main`, so it tests the PR's tools against
+  # `main`'s content. This is what tests
+  # a Dependabot PR before it is merged by hand; the repo itself is
+  # trunk-based, so a human rarely opens one.
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -73,15 +78,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0    # panschema publish reads all version tags
+          fetch-depth: 0    # publish and editions read every version tag
 
       - name: Detect a copy of the template not yet bootstrapped
         id: bootstrap
         # "Use this template" copies the wine showcase without its release
-        # tags, so `panschema publish` fails on the tags the showcase
-        # manifest lists, and a new repo has no Pages site to deploy to. A
-        # repo other than the template that still carries scaffold/ has not
-        # run erect-scaffold yet: build and verify the showcase, but publish
+        # tags, and a new repo has no Pages site to deploy to. A repo other
+        # than the template that still carries scaffold/ has not run
+        # erect-scaffold yet: build and verify the showcase, but publish
         # and deploy nothing until the scaffold is erected. The template is
         # recognized by its GitHub template flag or by name, so a rename
         # alone cannot stop it publishing.
@@ -331,39 +335,33 @@ jobs:
 
       - name: Publish versioned schema docs (panschema)
         # Output layout: site/schema/main/ (edge), site/schema/current/
-        # (alias for the configured `current` version), plus
-        # site/schema/<tag>/ for each release tag in panschema-publish.toml.
+        # (alias for the newest release), plus site/schema/<tag>/ for each
+        # v<semver> tag.
         if: steps.bootstrap.outputs.unbootstrapped != 'true'
         run: panschema publish
-
-      - name: Generate book assets (admonish + listings)
-        # mdbook-admonish.css and mdbook-listings.css/.js are gitignored
-        # generated assets, so a fresh CI checkout lacks them and `mdbook
-        # build` fails copying mdbook-admonish.css. install-assets.sh
-        # regenerates both from the binaries installed above — the same
-        # script the README "Fresh clone" note and setup-ontology use
-        # locally, so CI and local builds share one path.
-        run: ./scripts/install-assets.sh
 
       - name: Verify frozen listings (mdbook-listings)
         # Fail fast on frozen-snapshot hash drift or a broken
         # {{#include}} / {{#callout}} before the longer book build.
         # Mirrors the local prek/pre-commit hook (.pre-commit-config.yaml).
-        working-directory: book
-        run: mdbook-listings verify --book-root .
+        # `verify` passes a book root that does not exist, so a glob that
+        # matched nothing would check nothing; fail on that instead.
+        run: |
+          shopt -s nullglob
+          books=(book/editions/*/)
+          [ "${#books[@]}" -gt 0 ] || { echo "no book/editions/*/ to verify" >&2; exit 1; }
+          for book in "${books[@]}"; do
+            mdbook-listings verify --book-root "$book"
+          done
 
-      - name: Build the book (mdbook)
-        # Outputs to book/build/ per the [build] build-dir config.
-        working-directory: book
-        run: mdbook build
-
-      - name: Combine book + schema docs into site/
-        # Book lands at site/ root (index.html, theme/, ch*.html);
-        # site/schema/ already populated by `panschema publish`.
-        # `cp -r book/build/* site/` is safe because mdbook never
-        # produces a `schema/` subdir.
-        if: steps.bootstrap.outputs.unbootstrapped != 'true'
-        run: cp -r book/build/* site/
+      - name: Build the book editions (mdbook-panschema)
+        # Each edition lands at site/book/<id>/ and the current one is
+        # copied to the site root, beside site/schema/ from publish above.
+        # `main`'s edition builds from this checkout, so a pull request's
+        # book is the one built; on a push the checkout is `main`. A copy
+        # not yet bootstrapped builds it too, as a check, and uploads
+        # nothing.
+        run: mdbook-panschema editions --edge-from-worktree
 
       - uses: actions/upload-pages-artifact@v5
         if: steps.bootstrap.outputs.unbootstrapped != 'true'
@@ -397,7 +395,7 @@ jobs:
           URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           sleep 20    # initial Pages propagation grace
-          for path in "" "schema/main/" "schema/current/"; do
+          for path in "" "book/1/" "schema/main/" "schema/current/"; do
             full="${URL%/}/$path"
             for attempt in 1 2 3; do
               if curl -fsSL -o /dev/null "$full"; then

@@ -12,7 +12,7 @@ LinkML.
 The repo is two things at once:
 
 - **`schema/myschema.yaml`** — the schema artifact itself.
-- **`book/`** — *Building myschema*, an mdbook that is the public log of
+- **`book/editions/`** — *Building myschema*, an mdbook that is the public log of
   building the schema from scratch, following N&M adapted to LinkML.
   Each N&M step gets a chapter; the schema grows incrementally with
   **frozen listings** embedded at each stage.
@@ -24,8 +24,9 @@ The repo is two things at once:
 
 ## Chapter ↔ N&M step
 
-Chapters map to the seven N&M steps and live at
-`book/src/chNN-<kebab-title>.md`, listed in `book/src/SUMMARY.md`:
+Chapters map to the seven N&M steps and live in an edition's book
+directory at `src/chNN-<kebab-title>.md` (the first edition is
+`book/editions/1/`), listed in that edition's `src/SUMMARY.md`:
 
 1. Determine domain and scope · 2. Reuse existing ontologies ·
 3. Enumerate important terms · 4. Define classes and hierarchy ·
@@ -53,11 +54,12 @@ The book embeds **frozen snapshots** of `schema/myschema.yaml` so a
 later edit can't silently change what a chapter renders. Repo
 conventions on top of the tool:
 
-- **Freeze from `book/`**, source `../schema/myschema.yaml`, tag
+- **Freeze from the authoring edition's book directory** ("Book
+  editions"), source `../../../schema/myschema.yaml`, tag
   `myschema-yaml-v<N>`. Each chapter that advances the schema bumps
   the tag so earlier chapters keep pointing at the snapshot they
   froze:
-  `cd book && mdbook-listings freeze ../schema/myschema.yaml --tag myschema-yaml-v2 --force --update-refs`
+  `cd "$(mdbook-panschema editions --authoring)" && mdbook-listings freeze ../../../schema/myschema.yaml --tag myschema-yaml-v2 --force --update-refs`
   (check any line range `freeze` flags with `check the range`).
 - **Captions never name the artifact.** `show-listing-provenance = true`
   in `book.toml` renders the source path and frozen tag under every
@@ -79,7 +81,7 @@ conventions on top of the tool:
   before the budget) takes `allow-long-lines = true` on its
   `listings.toml` record. `book.toml` says why 72.
 - **Integrity check:** two gates run. `mdbook-listings verify
-  --book-root book` fails on a frozen snapshot whose bytes no longer
+  --book-root`, run on every edition, fails on a frozen snapshot whose bytes no longer
   match `listings.toml` (edited but not re-frozen), a broken
   `{{#include}}` / `{{#callout}}`, or a line over the budget; it is
   wired into both the `.pre-commit-config.yaml` hook and the `docs.yml`
@@ -93,21 +95,22 @@ conventions on top of the tool:
 
 ### Dev loop (`scripts/dev.sh`) and the freeze foot-gun
 
-`scripts/dev.sh` watches `schema/`, `book/src/`, and `book/*.toml`
-and rebuilds the combined `site/` on change (via `scripts/rebuild.sh`,
-which also runs `mdbook-listings install` to refresh callout CSS/JS).
+`scripts/dev.sh` watches `schema/`, `panschema-publish.toml`, and each
+edition's `src/` and `*.toml`, and rebuilds the combined `site/` on
+change (via `scripts/rebuild.sh`, which builds every edition from the
+working tree with `mdbook-panschema editions --edge-from-worktree`).
 But **editing `schema/myschema.yaml` does not re-freeze the listing**
 — a frozen listing is a point-in-time snapshot by design. The watcher
 will rebuild from the *old* frozen bytes, so callout/listing changes
 won't appear until you re-freeze. The loop:
 
 1. Edit `schema/myschema.yaml` (markers and all).
-2. `cd book && mdbook-listings freeze ../schema/myschema.yaml --tag <tag> --force --update-refs`
-   (writing `book/src/listings/<tag>.yaml` — itself watched — triggers the rebuild; inspect any range flagged `check the range`).
+2. `cd "$(mdbook-panschema editions --authoring)" && mdbook-listings freeze ../../../schema/myschema.yaml --tag <tag> --force --update-refs`
+   (writing the edition's `src/listings/<tag>.yaml` — itself watched — triggers the rebuild; inspect any range flagged `check the range`).
 3. Hard-refresh the browser (Cmd+Shift+R) to bust cached CSS/JS/HTML.
 
 If callouts seem missing, suspect a **stale `site/`** first: confirm
-the freshly built `book/build/<chapter>.html` has `callout-badge`
+the freshly built `site/book/<id>/<chapter>.html` has `callout-badge`
 elements before debugging anything deeper.
 
 For anything not covered above, defer to the installed mdbook-listings
@@ -116,15 +119,16 @@ skill, then `mdbook-listings <cmd> --help`.
 ## Building
 
 ```
-cd book && mdbook serve   # local preview with live reload
-cd book && mdbook build   # output to book/build/
+scripts/dev.sh                                             # the whole site, as published
+cd "$(mdbook-panschema editions --authoring)" && mdbook serve  # one edition, live reload
 ```
 
 Preprocessors must be on `PATH`: `mdbook-listings`, and the
 `mdbook-admonish` fork (`feat/mdbook-0.5-compat`); `mdbook-panschema`
 (from the panschema workspace) must be there too — it generates the
 gitignored book→schema toolbar-link assets that `book.toml` references
-(`scripts/install-assets.sh` runs all three installers).
+(`scripts/install-assets.sh` runs all three installers in every edition;
+a bare `mdbook serve` needs them, and the editions build makes its own).
 
 The cqa contract (the schema the competency-question benchmark conforms
 to) is a pinned dependency: `panschema.toml` names it by
@@ -171,13 +175,14 @@ The published
 docs site (schema HTML + the book) is built and deployed by
 `.github/workflows/docs.yml` via the panschema toolchain on push to
 `main`. A tag push builds nothing on its own: every push to `main`
-republishes each tag listed in `panschema-publish.toml`'s `versions`, so
-push a release tag together with the commit that lists it.
+publishes every `v<semver>` tag and the editions that cover them, so push
+a release tag together with its version bump ("Book editions").
 
 `docs.yml` also runs on a pull request into `main`, running the same steps
 as a push without deploying. Checks that read the checkout see the PR's
-changes; `panschema publish` reads `main`, so it tests the PR's tools
-against `main`'s content. That run is what tests a Dependabot PR. `.github/dependabot.yml` proposes action bumps once a week,
+changes, and so does the editions build, which builds `main`'s edition
+from the checkout; `panschema publish` reads `main`, so it tests the PR's
+tools against `main`'s content. That run is what tests a Dependabot PR. `.github/dependabot.yml` proposes action bumps once a week,
 grouped into one PR, which you merge by hand once it is green. That PR
 also moves mdbook and wasm-pack: `docs.yml` installs both through
 `taiki-e/install-action` (`tool: mdbook@0.5,wasm-pack`, holding mdbook on
@@ -317,11 +322,17 @@ channels on the same `main`, and they went stale in opposite directions.
 
 ## Book editions
 
-The book is the chronological N&M history of the schema, and it stays
-that through every patch release and through any minor release that does
-not need a retelling. A minor release *may* start a revised edition
-instead. The call is made once per minor release (once per major release
-after 1.0), and the default is not to revise.
+The book is published in editions, declared in `panschema-publish.toml`
+under `[editions]`. Each edition is a book directory on `main`,
+`book/editions/<id>/` (the id is the directory name, which the dev
+scripts rely on), covering the releases from its `from` up to the next
+edition's `from`; the newest edition also covers `main`. Every edition
+is published at `book/<id>/`, and the current one (the edition holding
+the newest release) is copied to the site root.
+The book starts with one edition, `book/editions/1/`, from `v0.1.0`.
+Until that tag exists the edition is unreleased: it publishes at
+`book/1/` from the first build, and its URL does not move when the tag
+is cut.
 
 - **Within an edition, the book is a log.** Narrate reversals and dead
   ends as they happened, and do not retro-edit earlier chapters to hide a
@@ -330,24 +341,55 @@ after 1.0), and the default is not to revise.
   seven steps, one section per refinement, in release order. A minor
   release that grows or tightens the model without contradicting what
   ch01–ch07 derive belongs there too.
-- **A minor release revises the edition when the log would mislead.** If
-  the release reverses a decision earlier chapters build on, a reader who
+- **A release starts a new edition when the log would mislead.** If the
+  release reverses a decision earlier chapters build on, a reader who
   follows the book from Chapter 1 ends up with a model the schema no
-  longer has, and a refinement section at the back does not fix that. A
-  revised edition rewrites the book in place as the derivation of the new
-  model, with a short preface saying what changed from the previous
-  edition (the way a textbook's second edition does). From then on the
-  revised edition is a log in its own right.
-- **A patch release never revises.** It narrates in the refinements
-  chapter of its own line. A patch to an older line (`v0.1.2` while
-  `main` carries v0.2) is a commit on that line's newest tag, tagged and
-  pushed on its own. There is no long-lived release branch, and a fix
-  that also applies to `main` lands there separately.
-- **Listing tags on a second line carry the line.** A listing frozen on
-  an older patch line, or for a revised edition, puts the minor version
-  in its tag (`myschema-yaml-0.1-v7`, `myschema-yaml-0.3-v1`), so it
-  cannot collide with a same-numbered tag frozen on `main`. A revised
-  edition re-freezes all its listings under its own series.
+  longer has, and a refinement section at the back does not fix that. The
+  new edition is a new directory and a new `[[editions.edition]]` whose
+  `from` is that release. It derives the new model from Chapter 1, opens
+  with a short preface saying what changed from the previous edition (the
+  way a textbook's second edition does), and is a log from then on. The
+  default is not to start one, a patch release never does, and an edition
+  can only start at a release. Each edition has its own `listings.toml`,
+  so its listing tags never collide with another edition's.
+- **A new edition's listings are rewound, then frozen forward once.** An
+  edition starts as a copy of the last one, frozen listings included, but
+  its schema is already ahead of every stage those listings snapshot.
+  Re-freezing a stage means rebuilding what `schema/myschema.yaml` looked
+  like at that chapter, and every later listing carries the same edit, so
+  re-freezing per change repeats that work for each listing after it.
+  Instead, pick the rewind point: the earliest listing the new model
+  changes. Delete it and every listing after it from the edition's
+  `listings.toml` and `src/listings/`. In the chapters, replace each
+  `{{#include}}` or `{{#diff}}` that named one with an HTML comment
+  starting `LISTING <tag>:` that records its parameters, and each inline
+  `{{#callout X}}` with `<!-- callout X -->` where it stood (never a
+  directive inside a comment, since the preprocessors may still expand
+  it). Record the rewind and a forward-freeze TODO in the preface's
+  `CARRIED-IN DEFERRALS`. Changes then touch the schema and prose only.
+  The forward freeze, chapter by chapter from the rewind point, comes once
+  the edition's model is final and before its release: for each stage,
+  rewrite `schema/myschema.yaml` to that stage in the working tree, freeze
+  it from there, and restore it. The rewind point can move earlier at any
+  time; that only deletes more listings copied from the last edition,
+  because nothing after the rewind point is frozen until the end.
+- **New chapters and listings go into the authoring edition**: the one
+  marked `authoring = true`, else the last. `mdbook-panschema editions
+  --authoring` prints its book directory, and the freeze commands above
+  use it.
+- **A release is a tag.** `panschema-publish.toml` lists no `versions` or
+  `current`: every `v<semver>` tag is a version, and the newest release is
+  current. A release is the version bump on `main` plus its tag, pushed
+  together (`git push --atomic origin main v<x.y.z>`), and the branch push
+  publishes both.
+- **An older edition is fixed on `main`.** A commit to its directory
+  republishes it for every release in its span. A schema patch to an
+  older line (`v0.1.2` while `main` carries a later minor) is a commit on
+  that line's newest tag, tagged and pushed on its own; a fix that also
+  applies to `main` lands there separately. A tag runs the workflow in its
+  own commit, which on an older line predates the current one, so publish
+  it by running the docs workflow on `main`: `gh workflow run docs.yml
+  --ref main`. There is no long-lived release branch.
 
 ## Lessons
 
@@ -368,8 +410,8 @@ checklist.
   it belongs in a separate companion ontology, not bolted on here.
 - **The book is a chronological log within an edition.** Narrate
   reversals and dead-ends as they happened; do not retro-edit earlier
-  chapters to hide a path that was later abandoned. Only a revised
-  edition, cut at a minor release, rewrites them ("Book editions").
+  chapters to hide a path that was later abandoned. Only a new
+  edition, started at a release, rewrites them ("Book editions").
 - **Speculative forward-references stay in private notes.** Keep
   future-repo names, roadmap, and speculative plans out of the public
   book and commits.

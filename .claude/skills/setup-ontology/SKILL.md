@@ -111,11 +111,11 @@ mechanical files (do a straight replace):
   `https://w3id.org/myschema/` target namespace (set it to the confirmed
   namespace, matching the schema's `id:`)
 - `panschema-publish.toml` — the `[[instances]]` benchmark `data` path
-- `book/book.toml` — `title` ("Building <name>") and `description`. The
+- `book/editions/1/book.toml` — `title` ("Building <name>") and `description`. The
   stock description carries a `myschema` token so the blind replace
   catches it, but it's otherwise generic — offer to refine it into a
   schema-specific sentence (it's a judgment item, not just a rename).
-- `book/listings.toml` — the example freeze command + tag
+- `book/editions/1/listings.toml` — the example freeze command + tag
 
 The **infrastructure needs no rename**: CI, the pre-commit hooks,
 `scripts/`, and `.yamllint` read the schema path from
@@ -148,7 +148,7 @@ to your schema's name". Instead:
 
 ## Step 5 — the book chapters
 
-`book/src/introduction.md` and the step stubs reference `myschema`
+`book/editions/1/src/introduction.md` and the step stubs reference `myschema`
 in prose. Rename the identifier to `<name>`. These are mostly safe
 replaces, but `introduction.md` is the Introduction the author still has
 to write — don't fabricate content, just fix the name.
@@ -162,8 +162,8 @@ grep -rIn 'myschema' . \
 # fresh clones need the gitignored CSS/JS generated once, or mdbook build
 # fails on a missing mdbook-admonish.css (see README "Fresh clone"):
 ./scripts/install-assets.sh
-mdbook-listings verify --book-root book   # must exit 0
-(cd book && mdbook build)                 # must exit 0
+mdbook-listings verify --book-root book/editions/1   # must exit 0
+(cd book/editions/1 && mdbook build)                 # must exit 0
 ```
 
 The grep should return nothing (or only an intentional historical

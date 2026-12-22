@@ -2,126 +2,126 @@ version = 1
 
 [[listing]]
 tag = "wine-yaml-v1"
-source = "../schema/wine.yaml"
+source = "../../../schema/wine.yaml"
 frozen = "src/listings/wine-yaml-v1.yaml"
 sha256 = "708955dcd82afc9c3aef2957d52416ec278436f40f6b1a7e404e2f81d3025884"
 allow-long-lines = true
 
 [[listing]]
 tag = "wine-yaml-v2"
-source = "../schema/wine.yaml"
+source = "../../../schema/wine.yaml"
 frozen = "src/listings/wine-yaml-v2.yaml"
 sha256 = "24c44aeb278330a79036b7dcf7077125bc597a163f72a248439cc3498daebf12"
 allow-long-lines = true
 
 [[listing]]
 tag = "wine-yaml-v3"
-source = "../schema/wine.yaml"
+source = "../../../schema/wine.yaml"
 frozen = "src/listings/wine-yaml-v3.yaml"
 sha256 = "4cf3d6c6b0d0124a582f6dc39ba781339092a6dce901c765d43c3dee8853e0e3"
 allow-long-lines = true
 
 [[listing]]
 tag = "wine-yaml-v4"
-source = "../schema/wine.yaml"
+source = "../../../schema/wine.yaml"
 frozen = "src/listings/wine-yaml-v4.yaml"
 sha256 = "d29ea55ed544055d44c0bc8bd0bf6c6abbacf2db2771df156df6a3ccf6761534"
 allow-long-lines = true
 
 [[listing]]
 tag = "wine-yaml-v5"
-source = "../schema/wine.yaml"
+source = "../../../schema/wine.yaml"
 frozen = "src/listings/wine-yaml-v5.yaml"
 sha256 = "fef9eacbe42608f88fe699eec15f601c5d0e1fa35e818f7ba20594e2eddb3cc5"
 
 [[listing]]
 tag = "wine-preview-v1"
-source = "../data/wine-preview.yaml"
+source = "../../../data/wine-preview.yaml"
 frozen = "src/listings/wine-preview-v1.yaml"
 sha256 = "f65efe54a4e15b7cdfda8119931fbfb928e110987cd1845b2c4b43b240010926"
 allow-long-lines = true
 
 [[listing]]
 tag = "wine-instances-v1"
-source = "../data/wine-instances.yaml"
+source = "../../../data/wine-instances.yaml"
 frozen = "src/listings/wine-instances-v1.yaml"
 sha256 = "ff3df5e943eec9c651cffa316004699ee3e6a5a40b15fb95003d08166f01ca78"
 allow-long-lines = true
 
 [[listing]]
 tag = "wine-yaml-v6"
-source = "../schema/wine.yaml"
+source = "../../../schema/wine.yaml"
 frozen = "src/listings/wine-yaml-v6.yaml"
 sha256 = "e7c294dfdf088e5d05d596432ed8a95a7c1f80ea1fa5f58d90019dae550d6f1d"
 
 [[listing]]
 tag = "unjustified-verdict-v1"
-source = "../data/invalid/unjustified-verdict.yaml"
+source = "../../../data/invalid/unjustified-verdict.yaml"
 frozen = "src/listings/unjustified-verdict-v1.yaml"
 sha256 = "778f8579469fcbfe9a15285591a5e82092b88de58841aab97601475886ba7f24"
 allow-long-lines = true
 
 [[listing]]
 tag = "bad-id-v1"
-source = "../data/invalid/bad-id.yaml"
+source = "../../../data/invalid/bad-id.yaml"
 frozen = "src/listings/bad-id-v1.yaml"
 sha256 = "3a6c2f86a977d0f512da64c3e3a4ea951f251a60d9ecd2042452e8e27af1ff4b"
 allow-long-lines = true
 
 [[listing]]
 tag = "wine-yaml-v7"
-source = "../schema/wine.yaml"
+source = "../../../schema/wine.yaml"
 frozen = "src/listings/wine-yaml-v7.yaml"
 sha256 = "59410e2f495e88e5853d80f9eba75ed02e38f0d6a29476055ffb0ee49908a1b0"
 
 [[listing]]
 tag = "wine-benchmark-v1"
-source = "../data/wine-benchmark.yaml"
+source = "../../../data/wine-benchmark.yaml"
 frozen = "src/listings/wine-benchmark-v1.yaml"
 sha256 = "d330681b446cfa0de53f7a90c26d10e6dc3915d9af6e68f659de8246fca05b11"
 allow-long-lines = true
 
 [[listing]]
 tag = "panschema-toml-v1"
-source = "../panschema.toml"
+source = "../../../panschema.toml"
 frozen = "src/listings/panschema-toml-v1.toml"
 sha256 = "47c0d80152f9b7bae1c2a8ac1184cb430ef63a4ab828edb416396ce5471c7502"
 allow-long-lines = true
 
 [[listing]]
 tag = "wine-yaml-v8"
-source = "../schema/wine.yaml"
+source = "../../../schema/wine.yaml"
 frozen = "src/listings/wine-yaml-v8.yaml"
 sha256 = "d922c51d8d5a6655182aea3cddd8ce73d1b38daa83f8df1829c049d33e1ddcfd"
 
 [[listing]]
 tag = "wine-yaml-v9"
-source = "../schema/wine.yaml"
+source = "../../../schema/wine.yaml"
 frozen = "src/listings/wine-yaml-v9.yaml"
 sha256 = "da4f74bcf63798711a12656936e7e684a757fb61ad3f3f6084dd05f1b0e03fc1"
 
 [[listing]]
 tag = "wine-yaml-v10"
-source = "../schema/wine.yaml"
+source = "../../../schema/wine.yaml"
 frozen = "src/listings/wine-yaml-v10.yaml"
 sha256 = "4fb0426ca084f2c50fa4036a9f9f367a2e47d570ce6374b4f4856595a00c51cf"
 
 [[listing]]
 tag = "wine-yaml-v11"
-source = "../schema/wine.yaml"
+source = "../../../schema/wine.yaml"
 frozen = "src/listings/wine-yaml-v11.yaml"
 sha256 = "e077b888e1a7c7773c7fbe3b8a8d95e26ac1e9aafcf5f41aa6d183953e57a833"
 
 [[listing]]
 tag = "wine-benchmark-v2"
-source = "../data/wine-benchmark.yaml"
+source = "../../../data/wine-benchmark.yaml"
 frozen = "src/listings/wine-benchmark-v2.yaml"
 sha256 = "bb87551afe84cd5b77ba1b8627d014a869a12b629ba6596fea2095e426a1f877"
 allow-long-lines = true
 
 [[listing]]
 tag = "panschema-toml-v2"
-source = "../panschema.toml"
+source = "../../../panschema.toml"
 frozen = "src/listings/panschema-toml-v2.toml"
 sha256 = "f274032976d842a3c1959c168fa1fc6e86f9fdd8b273724502d1ffff2bac5a8c"
 allow-long-lines = true

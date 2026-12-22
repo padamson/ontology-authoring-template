@@ -1,9 +1,9 @@
 ---
 name: ontology-authoring-advance-step
-description: Advance a LinkML ontology book one Noy & McGuinness step, in a repo built from the ontology-authoring-template (a `schema/` + `book/` pair with frozen mdbook-listings snapshots). Advances the schema only as the worked example demands, adds inline callouts, re-freezes a new listing tag (avoiding the stale-frozen-bytes foot-gun), writes the chapter prose in the N&M voice, reconciles carried-in deferrals, and verifies the build. Use when the user says "write the next chapter", "do Step N", "advance the schema", "work on ch0N", or wants to move the book forward one N&M step.
+description: Advance a LinkML ontology book one Noy & McGuinness step, in a repo built from the ontology-authoring-template (a `schema/` + `book/` pair, the book in editions or not, with frozen mdbook-listings snapshots). Advances the schema only as the worked example demands, adds inline callouts, re-freezes a new listing tag (avoiding the stale-frozen-bytes foot-gun), writes the chapter prose in the N&M voice, reconciles carried-in deferrals, and verifies the build. Use when the user says "write the next chapter", "do Step N", "advance the schema", "work on ch0N", or wants to move the book forward one N&M step.
 license: Apache-2.0
 metadata:
-  version: "0.1.5"
+  version: "0.1.6"
 ---
 
 # Advance one N&M step-chapter
@@ -66,7 +66,18 @@ target versions if the package version moved.
 
 Editing the schema does **not** re-freeze the embedded listing — a frozen
 listing is a point-in-time snapshot, and the dev watcher rebuilds from
-the *old* bytes. Bump the tag and re-freeze from `book/`:
+the *old* bytes. Bump the tag and re-freeze from the book directory. In a
+repo whose `panschema-publish.toml` has `[editions]` (AGENTS.md "Book
+editions"), that is the authoring edition's, three levels below the root:
+
+```bash
+cd "$(mdbook-panschema editions --authoring)" &&
+  mdbook-listings freeze ../../../schema/<name>.yaml \
+  --tag <name>-yaml-vN --force --update-refs
+```
+
+In a repo with a single `book/` and no `[editions]`, it is `book/`, one
+level down:
 
 ```bash
 cd book && mdbook-listings freeze ../schema/<name>.yaml \
@@ -77,7 +88,7 @@ cd book && mdbook-listings freeze ../schema/<name>.yaml \
 pins); check any line range `freeze` flags with `check the range`.
 
 Bump `N` so earlier chapters keep pointing at the snapshot they froze.
-The benchmark freezes the same way (`../data/<name>-benchmark.yaml`, tag
+The benchmark freezes the same way (`data/<name>-benchmark.yaml` at the same depth, tag
 `<name>-benchmark-vN`) whenever a step changes its records.
 Wire the new tag into this chapter with `{{#include}}` / `{{#callout}}`
 / `{{#diff}}` against the previous tag as the prose needs. For directive
@@ -96,8 +107,8 @@ a matching `{{#callout}}` label or `mdbook build` fails.
 
 The book is a **chronological log** within its edition — narrate
 reversals and dead-ends as they happened; never retro-edit earlier
-chapters to hide an abandoned path. Only a revised edition (a rewrite of
-the whole book, cut at a minor release) rewrites earlier chapters, and
+chapters to hide an abandoned path. Only a new edition (a rewrite of
+the whole book, started at a release) rewrites earlier chapters, and
 advancing a step never is one. Keep speculative forward-references (future repo names, roadmap)
 out — those go in private notes.
 
@@ -119,8 +130,10 @@ out — those go in private notes.
 
 ```bash
 panschema verify --strict    # every dataset conforms; the [check] gates hold
-cd book && mdbook build      # must exit 0
+(cd "$(mdbook-panschema editions --authoring)" && mdbook build)   # must exit 0
 ```
+
+(In a repo with no `[editions]`, build with `cd book && mdbook build`.)
 
 `verify` resolves the cqa contract from panschema's local cache; on a
 fresh clone run `panschema fetch` once first (README "Fresh clone").
@@ -137,7 +150,7 @@ as one inside a chapter's HTML-comment scaffold, which mdbook would
 expand anyway. (Before 0.3.0 mdbook expanded it, logged `ERROR`, and
 exited 0, so on an older pin read the build output for `ERROR`.) Escape
 a directive meant as documentation as `\{{#include …}}`. If callouts seem missing, suspect a **stale
-`site/`** first — confirm the freshly built `book/build/<chapter>.html`
+`site/`** first — confirm the freshly built `<chapter>.html` in `site/`
 has `callout-badge` elements before debugging deeper (AGENTS.md).
 
 - Optional sanity check: build the panschema class graph and treat

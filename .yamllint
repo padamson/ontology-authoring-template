@@ -1,8 +1,8 @@
 # yamllint config for this ontology-authoring repo.
 #
 # Purpose: keep content lines in the schema file (`schema/*.yaml`)
-# within a readable column budget (book/book.toml's max-line-width says
-# why).
+# within a readable column budget (each edition's book.toml
+# max-line-width says why).
 # Long `description:` values should be folded with a `>-` block scalar
 # (which yields the identical string to LinkML) rather than left as one
 # long line.

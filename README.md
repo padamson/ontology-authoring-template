@@ -68,7 +68,8 @@ The sequence:
 7. **Write the book.** Say *"do Step 1"*. The
    **`ontology-authoring-advance-step`** skill advances the schema one N&M
    step per chapter, freezes the listing the chapter embeds, and writes
-   the chapter: `introduction.md`, then `book/src/ch01`…`ch07`, so the
+   the chapter: `introduction.md`, then `ch01`…`ch07` (in
+   `book/editions/1/src/`), so the
    rendered Chapter N is N&M Step N. Each step stub ships with the
    verbatim N&M quote(s), a charter, a section outline, a deferrals block,
    and an authoring checklist. Grounding is by URI: reference reuse
@@ -80,7 +81,7 @@ The sequence:
 schema/
   wine.yaml               # source of truth (LinkML)
 data/                     # A-box instance data (each file verified against its schema in CI)
-book/                     # mdbook documenting the N&M build (Building wine)
+book/editions/1/          # mdbook documenting the N&M build (Building wine), first edition
 scaffold/                 # blank baseline erect-scaffold restores (Start your own)
 scripts/
   dev.sh                  # local hot-reload preview (book + versioned schema docs)
@@ -189,7 +190,7 @@ build-time KaTeX with [`mdbook-katex`](https://github.com/lzanini/mdbook-katex):
 cargo install mdbook-katex --version 0.10.0 --locked
 ```
 
-Then add the preprocessor to `book/book.toml`, ordered **after**
+Then add the preprocessor to each edition's `book.toml`, ordered **after**
 `admonish` (otherwise `$…$` inside ```` ```admonish ```` blocks is skipped
 and renders literally):
 
@@ -249,18 +250,18 @@ The combined book + versioned schema docs run locally via:
 # → http://localhost:8000/
 ```
 
-This builds the book at `/` and panschema-published versioned schema
-docs at `/schema/{main,current}/` (plus `/schema/<tag>/` once releases
-exist), serves the combined site over HTTP, and rebuilds on any save in
-`schema/`, `book/`, or (if you have the producer repos cloned locally —
+This builds every book edition at `/book/<id>/` (the current one also
+at `/`) and panschema-published versioned schema docs at
+`/schema/{main,current}/` (plus `/schema/<tag>/` for each release tag),
+serves the combined site over HTTP, and rebuilds on any save in
+`schema/`, `book/editions/`, or (if you have the producer repos cloned locally —
 see "Dogfooding the tooling" below) `panschema/`, `mdbook-listings/`,
 `mdbook-admonish/` sources.
 
-You can also build the book alone:
+You can also serve the authoring edition alone:
 
 ```bash
-cd book && mdbook serve   # local preview with live reload
-cd book && mdbook build   # output to book/build/
+cd "$(mdbook-panschema editions --authoring)" && mdbook serve  # live preview
 ```
 
 First time? Install the toolchain — see **[Toolchain → Install](#install)** above.
@@ -275,8 +276,9 @@ First time? Install the toolchain — see **[Toolchain → Install](#install)** 
 > ```
 >
 > Run that after cloning (and any time the assets go missing); then
-> `mdbook build` / `mdbook serve` work. (The `./scripts/dev.sh` loop
-> regenerates them on its own, so this is only for the standalone
+> `mdbook build` / `mdbook serve` work in each edition. (The
+> `./scripts/dev.sh` loop builds through `mdbook-panschema editions`,
+> which installs its own copies, so this is only for the standalone
 > `mdbook build` path.)
 >
 > Also once after cloning: `panschema fetch`. The benchmark's schema (the

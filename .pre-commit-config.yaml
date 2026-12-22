@@ -18,11 +18,17 @@ repos:
         # listings.toml (edited but not re-frozen), a broken
         # {{#include}} / {{#callout}}, or a listing line over book.toml's
         # max-line-width. The integrity check `mdbook build`
-        # does not run on its own. Invoked from the book root.
-        entry: mdbook-listings verify --book-root book
+        # does not run on its own. Run against each edition's book root,
+        # failing when there is none (`verify` passes a missing root).
+        entry: >-
+          bash -c 'shopt -s nullglob; books=(book/editions/*/);
+          [ "${#books[@]}" -gt 0 ] || { echo "no book/editions/*/ to verify" >&2; exit 1; };
+          for book in "${books[@]}"; do
+          mdbook-listings verify --book-root "$book" || exit 1;
+          done'
         language: system
         pass_filenames: false
-        files: ^(schema/[^/]+\.yaml|book/(src/.*\.md|src/listings/.*|listings\.toml|book\.toml))$
+        files: ^(schema/[^/]+\.yaml|book/editions/[^/]+/(src/.*\.md|src/listings/.*|listings\.toml|book\.toml))$
 
       - id: panschema-verify
         name: panschema verify (manifest datasets conform, anchors resolve)

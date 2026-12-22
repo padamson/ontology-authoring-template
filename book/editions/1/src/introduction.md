@@ -32,8 +32,8 @@ rather than the OWL/RDFS of the 2001 paper. Where N&M's choices don't sit
 cleanly on a BFO foundation, the chapter that makes the change says so.
 
 The generated schema documentation (class diagrams, the interactive class
-graph, and RDF) is published next to this book under
-[`schema/`](schema/main/).
+graph, and RDF) is published next to this book, and the schema button in
+the book's toolbar links to it.
 
 ## Using this as a template
 
