@@ -151,9 +151,10 @@ the schema path, so a renamed copy runs the same step. The grader is
 installed from its main SHA, as panschema is, since it has no crates.io
 release yet, and both the install and the grade are skipped until
 `[check.cqa]` is on in `panschema.toml`.
-The baseline passes wine with `cq-03` unanswered: it never asserts
-absence, and `--allow unanswered` lets that through while every other
-question must pass. Every record wine's answers need sits within the
+The baseline passes wine with `cq-03` and `cq-08` unanswered: it never
+asserts absence and returns no sequence for an ordered question, and
+`--allow unanswered` lets those through while every other question must
+pass. Every record wine's answers need sits within the
 baseline's default one hop of a record the question names, and the grade
 passes no `--hops`. If an answer ever sits further out, do not add
 `--hops` to get green, since that sets grading policy the benchmark never

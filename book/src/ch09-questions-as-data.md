@@ -296,11 +296,53 @@ correspondence by eye is how the benchmark was authored; the
 holds what the catalog says, the other holds what a correct answer about
 it must reach.
 
+## Moving to cqa 0.2
+
+Two things changed after the benchmark first shipped on `cqa 0.1`. Wine
+gained an eighth competency question in Chapter 8 (*"In what order should I
+consider wines for grilled meat?"*, backed by `rank` on
+`PairingRecommendation` in `v0.3.0`), and `cqa 0.2.0` closed the gap noted
+above where `panschema verify` checked anchors and absences but left every
+ground-truth value in prose.
+
+Moving the manifest pin from `0.1` to `0.2.0` pulls in five changes on
+wine's benchmark:
+
+- **Benchmark identity as an absolute URI.** `id` moves from bare
+  `wine-benchmark` to `https://w3id.org/wine-linkml/benchmark`, so every
+  question mints beneath wine's own namespace rather than cqa's.
+- **Per-dataset target pins.** `target_dataset` and `target_dataset_version`
+  give way to `target_datasets` {{#callout datasets}}, a list of dataset/version
+  records (wine still has one, pinned to `0.3.0`).
+- **Expected values checked at rest.** `expected_values` {{#callout value}}
+  pins `(record, slot, value)` claims on `cq-02`, `cq-04`, `cq-06`, `cq-07`,
+  and `cq-08`; `panschema verify --strict` now checks all eleven against
+  `data/wine-instances.yaml` rather than trusting prose.
+- **Ordered answers with ties.** `cq-08` sets `ordered_by: rank`
+  {{#callout order}} with four expected values (`1`, `2`, `2`, `3`), putting
+  `cabernet-sauvignon` first, `bordeaux-wine` and `napa-zinfandel-2018` tied
+  for second, and `sterling-merlot` third.
+- **Enum spelling.** `closed-world-negative` becomes
+  `closed_world_negative` on `cq-03`.
+
+{{#diff wine-benchmark-v1 wine-benchmark-v2 context=3}}
+
+The manifest change is the single version bump:
+
+{{#diff panschema-toml-v1 panschema-toml-v2 context=3}}
+
+With the new pin locked in `panschema.lock`, `panschema verify --strict`
+checks 52 cross-graph references, 1 stated absence, 2 version pins, and 11
+expected-value claims against `wine 0.3.0`. The baseline grader now runs
+over seven questions: five pass, two are left unanswered (`cq-03` for
+absence and `cq-08` because the naive baseline returns no sequence), and
+zero are wrong.
+
 ## Where it stands
 
-The schema stands at `v0.2.0`, untouched. Six of the seven competency
-questions are now records whose answer key a machine keeps sound on
-every push; the seventh is answered by the schema and stays prose, which
-is the right home for it. The contract freezes this same file as the
-worked example in its own book: one benchmark serving two ontologies,
-each the demand for the other.
+The schema stands at `v0.3.0`, and the benchmark targets it under
+`cqa 0.2.0`. Seven of the eight competency questions are now records whose
+anchors, absences, and expected values a machine keeps sound on every push;
+the first is answered by the schema and stays prose, which is the right home
+for it. The contract freezes this same file as the worked example in its own
+book: one benchmark serving two ontologies, each the demand for the other.

@@ -67,12 +67,12 @@ CARRIED-IN DEFERRALS -> this step:
   [ ] from ch01 (the benchmark): uncomment `[check.cqa]`
       (resolve_against = ["myschema"], require_namespace_coverage = true)
       once the A-box is listed under [generate.myschema] and published
-      as [[instances]] under the name the benchmark's target_dataset
-      gives (the dataset pin binds by that name); re-read every
+      as [[instances]] under the name the benchmark's target_datasets
+      entry gives (the dataset pin binds by that name); re-read every
       record against the finished graph, re-pin
-      target_schema_version / target_dataset_version if the package
-      version moved, and re-freeze myschema-benchmark-vN if any record
-      changed
+      target_schema_version and each target_datasets[].version if the
+      package version moved, and re-freeze myschema-benchmark-vN if any
+      record changed
 
 AUTHORING CHECKLIST:
   [ ] worked example is a LinkML data file under data/, verified by

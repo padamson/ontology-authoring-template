@@ -13,7 +13,7 @@
 # A question the schema itself answers (which characteristics to
 # consider, say) has no record to anchor and stays prose. Say so here in
 # a comment rather than inventing one.
-id: myschema-benchmark
+id: https://w3id.org/myschema/benchmark
 name: myschema competency questions
 description: >-
   The competency questions of the myschema ontology, each paired with the
@@ -21,24 +21,27 @@ description: >-
 
 # The claims below are about one graph at one version. The schema URI,
 # stated once, is the base every short anchor expands against, and it
-# must equal the schema's `id:`. `target_dataset` names the worked
-# example by its `[[instances]] name` in panschema-publish.toml (added at
+# must equal the schema's `id:`. Each entry in `target_datasets` names a
+# graph by its `[[instances]] name` in panschema-publish.toml (added at
 # Step 7). Once `[check.cqa]` is on, the version pins are compared with
 # this package's declared version on every run, so a release the
 # benchmark has not been re-read against fails instead of reading green.
 target_schema: https://w3id.org/myschema/
 target_schema_version: 0.1.0
-target_dataset: worked-example
-target_dataset_version: 0.1.0
+target_datasets:
+  - dataset: worked-example
+    version: 0.1.0
 
 # One record per competency question. `answer_kind` names the check a
 # correct answer must survive (a question can carry several, and every
 # kind named is a check that must pass); `expected_anchors` are the
 # records a correct answer must reach, written bare and expanded against
 # target_schema; `expected_citations` (always a subset of the anchors)
-# the ones it must cite; a negative answer states which absence with
-# `unconnected_anchors`. The contract's reference page lists the slots
-# and the rules that tie them together.
+# the ones it must cite; `expected_values` pins slot values on those
+# records (and `ordered_by` names the slot whose values order the answer);
+# a negative answer states which absence with `unconnected_anchors`. The
+# contract's reference page lists the slots and the rules that tie them
+# together.
 competency_question_answers: []
 #  - id: cq-01
 #    name: <short label>

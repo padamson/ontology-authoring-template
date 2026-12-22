@@ -111,3 +111,17 @@ tag = "wine-yaml-v11"
 source = "../schema/wine.yaml"
 frozen = "src/listings/wine-yaml-v11.yaml"
 sha256 = "e077b888e1a7c7773c7fbe3b8a8d95e26ac1e9aafcf5f41aa6d183953e57a833"
+
+[[listing]]
+tag = "wine-benchmark-v2"
+source = "../data/wine-benchmark.yaml"
+frozen = "src/listings/wine-benchmark-v2.yaml"
+sha256 = "bb87551afe84cd5b77ba1b8627d014a869a12b629ba6596fea2095e426a1f877"
+allow-long-lines = true
+
+[[listing]]
+tag = "panschema-toml-v2"
+source = "../panschema.toml"
+frozen = "src/listings/panschema-toml-v2.toml"
+sha256 = "f274032976d842a3c1959c168fa1fc6e86f9fdd8b273724502d1ffff2bac5a8c"
+allow-long-lines = true
