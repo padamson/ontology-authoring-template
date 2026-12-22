@@ -26,6 +26,7 @@ edits and stays exactly as is:
 
 - **Kept:** `.github/`, `.pre-commit-config.yaml`, `.yamllint`,
   `LICENSE-APACHE`, `scripts/`, `skills/`, `.agents/skills.json`,
+  `.gemini/settings.json` (Gemini CLI reads `AGENTS.md` through it),
   `.claude/settings.json` (the
   sandbox settings an instance shares with this template), and `.claude/skills/`
   (`setup-ontology`, plus the symlink to the shipped authoring skill —
