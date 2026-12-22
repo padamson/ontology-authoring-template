@@ -226,7 +226,9 @@ releases, the version field carries a `-dev` suffix (e.g.,
 > **Claude Code users:** the **`ontology-authoring-advance-step`** skill
 > walks one N&M step at a time — advancing the schema (demand-driven),
 > re-freezing the listing tag, writing the chapter, and reconciling
-> deferrals. Say "write the next chapter" or "do Step N".
+> deferrals. Say "write the next chapter" or "do Step N". It also carries
+> a new book edition from its start to its release (rewind, audit, forward
+> freeze, tag): say "start a new edition".
 >
 > Install it from a plain terminal, not from inside a Claude Code session
 > — the sandbox denies writes under `.claude/skills/`:

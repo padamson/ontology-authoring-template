@@ -1,9 +1,9 @@
 ---
 name: ontology-authoring-advance-step
-description: Advance a LinkML ontology book one Noy & McGuinness step, in a repo built from the ontology-authoring-template (a `schema/` + `book/` pair, the book in editions or not, with frozen mdbook-listings snapshots). Advances the schema only as the worked example demands, adds inline callouts, re-freezes a new listing tag (avoiding the stale-frozen-bytes foot-gun), writes the chapter prose in the N&M voice, reconciles carried-in deferrals, and verifies the build. Use when the user says "write the next chapter", "do Step N", "advance the schema", "work on ch0N", or wants to move the book forward one N&M step.
+description: Advance a LinkML ontology book one Noy & McGuinness step, in a repo built from the ontology-authoring-template (a `schema/` + `book/` pair, the book in editions or not, with frozen mdbook-listings snapshots). Advances the schema only as the worked example demands, adds inline callouts, re-freezes a new listing tag (avoiding the stale-frozen-bytes foot-gun), writes the chapter prose in the N&M voice, reconciles carried-in deferrals, and verifies the build. Also carries a new book edition through rewind, audit, forward freeze, and release. Use when the user says "write the next chapter", "do Step N", "advance the schema", "work on ch0N", or wants to move the book forward one N&M step; and when they say "start a new edition", "rewind the listings", "freeze the edition forward", or "release the edition".
 license: Apache-2.0
 metadata:
-  version: "0.1.6"
+  version: "0.2.0"
 ---
 
 # Advance one N&M step-chapter
@@ -29,6 +29,16 @@ repeated here.
   target is the
   first step stub still at scaffold state (only seeded N&M quotes +
   HTML-comment CHARTER/OUTLINE/DEFERRALS/CHECKLIST, no authored prose).
+- With `[editions]`, check whether the authoring edition is rewound: a
+  `REWIND` line in its preface's `CARRIED-IN DEFERRALS`, indented or not:
+
+  ```bash
+  grep -n '^[[:space:]]*REWIND' "$(mdbook-panschema editions --authoring)/src/preface.md"
+  ```
+
+  If it is, Step 2 writes a placeholder instead of freezing. An edition
+  with no preface (grep reports the file missing) is not rewound: only a
+  new edition is, and it always has one.
 - Read that chapter's scaffold in full. The HTML comments are the
   contract for this step:
   - **CHARTER** — what the chapter must establish.
@@ -83,6 +93,16 @@ level down:
 cd book && mdbook-listings freeze ../schema/<name>.yaml \
   --tag <name>-yaml-vN --force --update-refs
 ```
+
+**In a rewound edition** (Step 0), don't freeze. Write or update the
+chapter's `<!-- LISTING <tag>: ... -->` placeholder and its
+`<!-- callout X -->` comments instead; the forward freeze turns them back
+into directives once the edition's model is final
+(`references/edition-revision.md`). If the change reaches a stage whose
+listing is still frozen (one before the rewind point, still copied from
+the previous edition), the rewind point moves earlier: load the
+reference and rewind again from that listing before going on, or the
+chapter keeps showing the previous edition's model.
 
 `--update-refs` requires `mdbook-listings >= 0.4.0` (omit it on older
 pins); check any line range `freeze` flags with `check the range`.
@@ -168,6 +188,14 @@ chapters' scaffolds, so nothing is lost.
 The schema edit, any new freeze tag, and the chapter prose are **one
 change** (AGENTS.md: schema edits are chapter-scoped; trunk-based on
 `main`). Don't propose a feature branch. Commit only if the user asks.
+
+## Revising an edition
+
+Starting a new edition, rewinding its listings, auditing it, freezing it
+forward, and releasing it are not N&M steps, so they have their own
+procedure: `references/edition-revision.md`. Load it when the user starts
+an edition, when a change in a rewound edition reaches a listing before
+the rewind point (Step 2), and when the edition's model is final.
 
 ## Boundaries
 

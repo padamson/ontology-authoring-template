@@ -20,7 +20,9 @@ install pinned in `skills-lock.json` alongside `mdbook-listings` and
 so the rendered Chapter N is N&M Step N. Each step advances
 `schema/myschema.yaml` only as its worked example demands and freezes a
 listing snapshot the chapter embeds. Grounding is by URI — reference reuse
-vocabularies as prefixes, never LinkML `imports:`.
+vocabularies as prefixes, never LinkML `imports:`. When a later release
+needs a new book edition (`AGENTS.md` "Book editions"), the same skill
+carries it from start to release: say "start a new edition".
 
 ## Building the book
 
